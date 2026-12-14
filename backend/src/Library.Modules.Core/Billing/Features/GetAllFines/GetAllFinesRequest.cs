@@ -17,5 +17,11 @@ public record FineSummaryDto(
     decimal Amount,
     string Status,
     DateTime IssuedAt,
-    string? ReaderName = null
+    string? ReaderName = null,
+    long? LoanSlipDetailId = null,
+    long? IncidentId = null,
+    DateOnly? PaymentDueDate = null,
+    string? Notes = null,
+    int DetailCount = 0,
+    List<FineItemDetailDto>? Details = null
 );

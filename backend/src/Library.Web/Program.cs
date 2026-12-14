@@ -464,6 +464,8 @@ IssueFineEndpoint.Map(app);
 PayFineEndpoint.Map(app);
 Library.Modules.Core.Billing.Features.GetMyFines.GetMyFinesEndpoint.Map(app);
 Library.Modules.Core.Billing.Features.GetAllFines.GetAllFinesEndpoint.Map(app);
+Library.Modules.Core.Billing.Features.GetReaderOverdueCandidates.GetReaderOverdueCandidatesEndpoint.Map(app);
+Library.Modules.Core.Billing.Features.IssueConsolidatedFine.IssueConsolidatedFineEndpoint.Map(app);
 
 // ── Policy ────────────────────────────────────────────────────────────────────
 Library.Modules.Core.Policy.Features.GetPublicPolicy.GetPublicPolicyEndpoint.Map(app);

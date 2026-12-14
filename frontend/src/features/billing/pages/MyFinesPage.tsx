@@ -6,6 +6,7 @@ import { billingApi } from '../api'
 import type { FineDto } from '../types'
 import { FinePaymentModal } from '../components/FinePaymentModal'
 import { FineStatusTag } from '../components/FineStatusTag'
+import { FineDetailsBreakdown } from '../components/FineDetailsBreakdown'
 import { isFinePayable } from '../utils/fineStatus'
 import { PageHeader } from '@/shared/components/PageHeader'
 import { SpineTag } from '@/shared/components/SpineTag'
@@ -41,9 +42,12 @@ export const MyFinesPage: React.FC = () => {
       render: (_, r) => (
         <div>
           <div style={strongTextStyle}>{r.description}</div>
-          {r.bookTitle && (
+          {r.details && r.details.length > 1 ? (
+            <div style={mutedText12Style}>{r.details.length} cuốn sách quá hạn (mở rộng để xem chi tiết)</div>
+          ) : r.bookTitle ? (
             <div style={mutedText12Style}>Tài liệu: {r.bookTitle}</div>
-          )}
+          ) : null}
+          {r.notes && <div style={mutedText12Style}>Ghi chú: {r.notes}</div>}
         </div>
       ),
     },
@@ -146,6 +150,12 @@ export const MyFinesPage: React.FC = () => {
           pagination={false}
           bordered
           scroll={{ x: 780 }}
+          expandable={{
+            rowExpandable: (r) => Boolean(r.details && r.details.length > 0),
+            expandedRowRender: (r) => (
+              <FineDetailsBreakdown details={r.details || []} />
+            ),
+          }}
           locale={{ emptyText: 'Bạn không có khoản phạt nào trong hồ sơ.' }}
         />
       </Card>

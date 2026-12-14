@@ -7,6 +7,7 @@ import { billingApi } from '../api'
 import type { FineDto, FineStatus, FineSummaryStats } from '../types'
 import { FinePaymentModal } from '../components/FinePaymentModal'
 import { FineStatusTag } from '../components/FineStatusTag'
+import { FineDetailsBreakdown } from '../components/FineDetailsBreakdown'
 import { FINE_STATUS_OPTIONS, isFinePayable } from '../utils/fineStatus'
 import { useAuth } from '@/features/identity'
 import { PageHeader } from '@/shared/components/PageHeader'
@@ -209,8 +210,22 @@ export const AdminFinesPage: React.FC = () => {
     },
     {
       title: 'Lý do xử phạt',
-      dataIndex: 'description',
       key: 'description',
+      render: (_, r) => (
+        <div>
+          <div style={strongTextStyle}>{r.description}</div>
+          {r.details && r.details.length > 0 ? (
+            <div style={mutedText12Style}>
+              {r.details.length === 1
+                ? r.details[0].bookTitle || `LoanDetail #${r.details[0].loanSlipDetailId}`
+                : `${r.details.length} cuốn sách quá hạn (mở rộng dòng để xem chi tiết)`}
+            </div>
+          ) : r.loanSlipDetailId ? (
+            <div style={mutedText12Style}>Khoản mượn #{r.loanSlipDetailId}</div>
+          ) : null}
+          {r.notes && <div style={mutedText12Style}>Ghi chú: {r.notes}</div>}
+        </div>
+      ),
     },
     {
       title: 'Số tiền phạt',
@@ -403,6 +418,12 @@ export const AdminFinesPage: React.FC = () => {
           loading={loading}
           bordered
           scroll={{ x: 920 }}
+          expandable={{
+            rowExpandable: (r) => Boolean(r.details && r.details.length > 0),
+            expandedRowRender: (r) => (
+              <FineDetailsBreakdown details={r.details || []} />
+            ),
+          }}
           locale={{
             emptyText: (
               <Empty

@@ -8,6 +8,7 @@ export interface FineStatusMeta {
 
 export const FINE_STATUS_META: Record<FineStatus, FineStatusMeta> = {
   Unpaid: { label: 'Chưa thanh toán', variant: 'danger' },
+  PartiallyPaid: { label: 'Thanh toán một phần', variant: 'warning' },
   Paid: { label: 'Đã thanh toán', variant: 'primary' },
   Cancelled: { label: 'Đã hủy', variant: 'neutral' },
 }

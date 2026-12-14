@@ -22,3 +22,18 @@ public record CirculationStatsDto(
 );
 public record GetCirculationStatsQuery(DateOnly TodayVn, DateTime StartUtc, DateTime EndUtc) : IRequest<CirculationStatsDto>;
 
+public record ReaderLoanItemForBillingDto(
+    long LoanSlipDetailId,
+    long LoanSlipId,
+    int AccountId,
+    int BookCopyId,
+    DateTime BorrowedAt,
+    DateOnly EffectiveDueDate
+);
+
+public record GetReaderLoanItemsForBillingQuery(
+    int AccountId,
+    bool LockForUpdate = false,
+    IReadOnlyCollection<long>? FilterLoanSlipDetailIds = null
+) : IRequest<List<ReaderLoanItemForBillingDto>>;
+

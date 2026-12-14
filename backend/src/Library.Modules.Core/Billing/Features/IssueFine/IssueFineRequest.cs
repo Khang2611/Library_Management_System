@@ -11,5 +11,12 @@ public record IssueFineRequest(
     long? IncidentId,
     FineType FineType,
     decimal Amount,
-    DateOnly? PaymentDueDate
+    DateOnly? PaymentDueDate,
+    int? OverdueDays = null,
+    DateOnly? DueDateSnapshot = null,
+    decimal? BookValueSnapshot = null,
+    int? BookCopyId = null,
+    string? BookTitleSnapshot = null,
+    string? BarcodeSnapshot = null,
+    string? Notes = null
 ) : IRequest<ApiResponse<long>>;
