@@ -5,6 +5,7 @@ import { QrcodeOutlined, DollarOutlined, BankOutlined, WalletOutlined } from '@a
 import { billingApi } from '../api'
 import type { FineDto, PaymentMethod } from '../types'
 import { FineStatusTag } from './FineStatusTag'
+import { FineDetailsBreakdown } from './FineDetailsBreakdown'
 import { isFinePayable } from '../utils/fineStatus'
 import { useAuth } from '@/features/identity'
 import { formatCurrency, getErrorMessage } from '@/shared/utils/format'
@@ -101,6 +102,15 @@ export const FinePaymentModal: React.FC<FinePaymentModalProps> = ({
             <div style={{ fontSize: 13, color: 'var(--foreground)' }}>Lý do: {fine.description}</div>
           </div>
 
+          {fine.details && fine.details.length > 0 && (
+            <div style={{ marginBottom: 'var(--sp-4)' }}>
+              <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
+                Chi tiết {fine.details.length} khoản vi phạm:
+              </div>
+              <FineDetailsBreakdown details={fine.details} compact />
+            </div>
+          )}
+
           <Alert
             title="Hướng dẫn nộp phạt & xác nhận giao dịch"
             description="Hệ thống chưa tích hợp thanh toán trực tuyến tự động. Bạn đọc vui lòng nộp tiền mặt tại quầy hoặc chuyển khoản theo thông tin bên dưới để Thủ thư kiểm tra và xác nhận hoàn tất phiếu phạt."
@@ -178,6 +188,15 @@ export const FinePaymentModal: React.FC<FinePaymentModalProps> = ({
           </div>
           <div style={{ fontSize: 13, color: 'var(--foreground)' }}>Lý do: {fine.description}</div>
         </div>
+
+        {fine.details && fine.details.length > 0 && (
+          <div style={{ marginBottom: 'var(--sp-4)' }}>
+            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
+              Chi tiết {fine.details.length} khoản vi phạm:
+            </div>
+            <FineDetailsBreakdown details={fine.details} compact />
+          </div>
+        )}
 
         {submitError && (
           <Alert
