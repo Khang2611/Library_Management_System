@@ -29,7 +29,16 @@ using Library.Modules.Core.Circulation.Features.ReserveBook;
 using Library.Modules.Core.Circulation.Features.RequestRenewal;
 using Library.Modules.Core.Billing.Features.IssueFine;
 using Library.Modules.Core.Billing.Features.PayFine;
-using Library.Modules.Core.Notifications.Features.MarkAsRead;
+using Library.Modules.Core.Billing.Data;
+using Library.Modules.Core.Catalog.Data;
+using Library.Modules.Core.Circulation.Data;
+using Library.Modules.Core.Identity.Data;
+using Library.Modules.Core.Notifications.Data;
+using Library.Modules.Core.Policy.Data;
+using Library.Modules.Core.Policy.Services;
+using Library.Modules.Core.Search.Data;
+using Library.Modules.Core.Shared.Persistence;
+using Library.Web;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +60,10 @@ builder.Services.AddModuleDbContext<CirculationDbContext>();
 builder.Services.AddModuleDbContext<BillingDbContext>();
 builder.Services.AddModuleDbContext<NotificationsDbContext>();
 builder.Services.AddModuleDbContext<SearchDbContext>();
+builder.Services.AddModuleDbContext<PolicyDbContext>();
+
+builder.Services.AddSingleton<IClock, VietnamTimeClock>();
+builder.Services.AddSingleton<PolicyCacheService>();
 
 // ── MediatR — scan toàn bộ assembly của Library.Modules.Core ──────────────────
 builder.Services.AddMediatR(cfg =>
@@ -452,13 +465,74 @@ PayFineEndpoint.Map(app);
 Library.Modules.Core.Billing.Features.GetMyFines.GetMyFinesEndpoint.Map(app);
 Library.Modules.Core.Billing.Features.GetAllFines.GetAllFinesEndpoint.Map(app);
 
-// ── Notifications, Search & Dashboard ─────────────────────────────────────────
-MarkAsReadEndpoint.Map(app);
-Library.Modules.Core.Notifications.Features.GetMyNotifications.GetMyNotificationsEndpoint.Map(app);
-Library.Modules.Core.Search.Features.GetMySearchHistory.GetMySearchHistoryEndpoint.Map(app);
-Library.Modules.Core.Dashboard.Features.GetDashboardStats.GetDashboardStatsEndpoint.Map(app);
+// ── Policy ────────────────────────────────────────────────────────────────────
+Library.Modules.Core.Policy.Features.GetPublicPolicy.GetPublicPolicyEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.GetPolicyVersions.GetPolicyVersionsEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.CreatePolicyDraft.CreatePolicyDraftEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.UpdatePolicyVersion.UpdatePolicyVersionEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.DeletePolicyDraft.DeletePolicyDraftEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.PublishPolicyVersion.PublishPolicyVersionEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.CancelPolicyVersion.CancelPolicyVersionEndpoint.Map(app);
 
-app.MapHealthChecks("/health").AllowAnonymous();
+// ── Database Schema Migration & Default Admin Seeding ─────────────────────────
+try
+{
+    var csb = new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
+    var targetDb = csb.Database;
+    if (!string.IsNullOrEmpty(targetDb) && !targetDb.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+    {
+        var adminCsb = new Npgsql.NpgsqlConnectionStringBuilder(connectionString) { Database = "postgres" };
+        await using var adminConn = new Npgsql.NpgsqlConnection(adminCsb.ConnectionString);
+        await adminConn.OpenAsync();
+        await using var checkCmd = adminConn.CreateCommand();
+        checkCmd.CommandText = $"SELECT 1 FROM pg_database WHERE datname = '{targetDb}'";
+        var exists = await checkCmd.ExecuteScalarAsync();
+        if (exists == null)
+        {
+            await using var createCmd = adminConn.CreateCommand();
+            createCmd.CommandText = $"CREATE DATABASE \"{targetDb}\"";
+            await createCmd.ExecuteNonQueryAsync();
+        }
+    }
+}
+catch (Exception ex)
+{
+    app.Logger.LogWarning("Auto-create DB check skipped: {Msg}", ex.Message);
+}
+
+using (var scope = app.Services.CreateScope())
+{
+    var identityDb = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+    var catalogDb = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+    var circulationDb = scope.ServiceProvider.GetRequiredService<CirculationDbContext>();
+    var billingDb = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
+    var notificationsDb = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
+    var searchDb = scope.ServiceProvider.GetRequiredService<SearchDbContext>();
+    var policyDb = scope.ServiceProvider.GetRequiredService<PolicyDbContext>();
+
+    try
+    {
+        await identityDb.Database.MigrateAsync();
+        await catalogDb.Database.MigrateAsync();
+        await circulationDb.Database.MigrateAsync();
+        await billingDb.Database.MigrateAsync();
+        await notificationsDb.Database.MigrateAsync();
+        await searchDb.Database.MigrateAsync();
+        await policyDb.Database.MigrateAsync();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Lỗi khi chạy Migration: {Msg}", ex.Message);
+        throw;
+    }
+
+    var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+    await sender.Send(new Library.Modules.Core.Identity.Contracts.SeedDefaultAdminCommand());
+    await sender.Send(new Library.Modules.Core.Policy.Contracts.SeedDefaultPolicyCommand());
+}
+
+// ── Database Initializer ──────────────────────────────────────────────────────
+await Library.Web.DbInitializer.InitializeAsync(app);
 
 app.Run();
 
