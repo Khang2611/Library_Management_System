@@ -25,9 +25,25 @@ public class Fine
     public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
     public DateOnly? PaymentDueDate { get; set; }
     public FineStatus Status { get; set; } = FineStatus.Unpaid;
+    public string? Notes { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public int? UpdatedBy { get; set; }
 
     // Navigation within Billing context
     public ICollection<FinePayment> Payments { get; set; } = [];
+    public ICollection<FineDetail> Details { get; set; } = [];
+
+    /// <summary>
+    /// Cancels the fine header and deactivates all child details atomically so items may be re-fined if needed.
+    /// </summary>
+    public void Cancel(int? updatedBy = null)
+    {
+        Status = FineStatus.Cancelled;
+        UpdatedAt = DateTime.UtcNow;
+        UpdatedBy = updatedBy;
+        foreach (var detail in Details)
+        {
+            detail.IsActive = false;
+        }
+    }
 }

@@ -105,7 +105,7 @@ public sealed class ManageUsersHandler :
 
         if (request.NewStatus == AccountStatus.Locked)
         {
-            await _mediator.Publish(new AccountLockedEvent(account.Id, request.LockReason ?? "Tài khoản bị khóa bởi quản trị viên"), ct);
+            await _mediator.Publish(new AccountLockedEvent(account.Id, request.LockReason ?? "Tài khoản bị khóa bởi quản trị viên", DateTime.UtcNow), ct);
         }
 
         return ApiResponse<bool>.Ok(true);

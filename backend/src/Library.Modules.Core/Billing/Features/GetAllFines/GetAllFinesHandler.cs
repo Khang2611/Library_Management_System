@@ -1,4 +1,5 @@
 using Library.Modules.Core.Billing.Data;
+using Library.Modules.Core.Billing.Services;
 using Library.Modules.Core.Identity.Contracts;
 using Library.Modules.Core.Shared;
 using MediatR;
@@ -102,14 +103,29 @@ public sealed class GetAllFinesHandler : IRequestHandler<GetAllFinesRequest, Api
                 f.Amount,
                 f.Status.ToString(),
                 f.IssuedAt,
-                null))
+                null,
+                f.LoanSlipDetailId,
+                f.IncidentId,
+                f.PaymentDueDate,
+                f.Notes))
             .ToListAsync(ct);
 
         if (items.Count > 0)
         {
             var accountIds = items.Select(i => i.AccountId).Distinct().ToList();
             var names = await _sender.Send(new GetAccountNamesQuery(accountIds), ct);
-            items = items.Select(i => i with { ReaderName = names.GetValueOrDefault(i.AccountId) }).ToList();
+            var detailsByFine = await FineDetailQueries.LoadByFineIdsAsync(_db, items.Select(i => i.Id).ToList(), ct);
+
+            items = items.Select(i =>
+            {
+                var fineDetails = detailsByFine.GetValueOrDefault(i.Id) ?? [];
+                return i with
+                {
+                    ReaderName = names.GetValueOrDefault(i.AccountId),
+                    DetailCount = fineDetails.Count,
+                    Details = fineDetails
+                };
+            }).ToList();
         }
 
         return ApiResponse<GetAllFinesResult>.Ok(new GetAllFinesResult(items, total, summary));
