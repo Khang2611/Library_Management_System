@@ -15,6 +15,8 @@ using Library.Modules.Core.Catalog.Data;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Identity.Data;
 using Library.Modules.Core.Notifications.Data;
+using Library.Modules.Core.Policy.Data;
+using Library.Modules.Core.Policy.Services;
 using Library.Modules.Core.Search.Data;
 using Library.Modules.Core.Shared.Persistence;
 using Library.Web;
@@ -36,6 +38,10 @@ builder.Services.AddModuleDbContext<CirculationDbContext>();
 builder.Services.AddModuleDbContext<BillingDbContext>();
 builder.Services.AddModuleDbContext<NotificationsDbContext>();
 builder.Services.AddModuleDbContext<SearchDbContext>();
+builder.Services.AddModuleDbContext<PolicyDbContext>();
+
+builder.Services.AddSingleton<IClock, VietnamTimeClock>();
+builder.Services.AddSingleton<PolicyCacheService>();
 
 // ── MediatR — scan toàn bộ assembly của Library.Modules.Core ──────────────────
 builder.Services.AddMediatR(cfg =>
@@ -146,6 +152,15 @@ PayFineEndpoint.Map(app);
 Library.Modules.Core.Billing.Features.GetMyFines.GetMyFinesEndpoint.Map(app);
 Library.Modules.Core.Billing.Features.GetAllFines.GetAllFinesEndpoint.Map(app);
 
+// ── Policy ────────────────────────────────────────────────────────────────────
+Library.Modules.Core.Policy.Features.GetPublicPolicy.GetPublicPolicyEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.GetPolicyVersions.GetPolicyVersionsEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.CreatePolicyDraft.CreatePolicyDraftEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.UpdatePolicyVersion.UpdatePolicyVersionEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.DeletePolicyDraft.DeletePolicyDraftEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.PublishPolicyVersion.PublishPolicyVersionEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.CancelPolicyVersion.CancelPolicyVersionEndpoint.Map(app);
+
 // ── Database Schema Migration & Default Admin Seeding ─────────────────────────
 try
 {
@@ -180,6 +195,7 @@ using (var scope = app.Services.CreateScope())
     var billingDb = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
     var notificationsDb = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
     var searchDb = scope.ServiceProvider.GetRequiredService<SearchDbContext>();
+    var policyDb = scope.ServiceProvider.GetRequiredService<PolicyDbContext>();
 
     try
     {
@@ -189,6 +205,7 @@ using (var scope = app.Services.CreateScope())
         await billingDb.Database.MigrateAsync();
         await notificationsDb.Database.MigrateAsync();
         await searchDb.Database.MigrateAsync();
+        await policyDb.Database.MigrateAsync();
     }
     catch (Exception ex)
     {
@@ -198,6 +215,7 @@ using (var scope = app.Services.CreateScope())
 
     var sender = scope.ServiceProvider.GetRequiredService<ISender>();
     await sender.Send(new Library.Modules.Core.Identity.Contracts.SeedDefaultAdminCommand());
+    await sender.Send(new Library.Modules.Core.Policy.Contracts.SeedDefaultPolicyCommand());
 }
 
 // ── Database Initializer ──────────────────────────────────────────────────────
