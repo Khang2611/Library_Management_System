@@ -16,8 +16,8 @@ public class ReservationExpiredNotifHandler : INotificationHandler<ReservationEx
         _db.Set<Notification>().Add(new Notification
         {
             AccountId = notification.AccountId,
-            Title = "Đặt trước đã hết hạn",
-            Content = "Yêu cầu đặt trước của bạn đã hết hạn do chưa đến nhận sách đúng hạn. Bạn có thể đặt trước lại nếu vẫn cần.",
+            Title = "Yêu cầu đặt mượn đã hết hạn",
+            Content = "Yêu cầu đặt mượn của bạn đã hết hạn do chưa đến nhận sách đúng hạn. Bạn có thể đặt mượn lại nếu vẫn cần.",
             NotificationType = NotificationType.Reserve,
             CreatedAt = DateTime.UtcNow,
             IsRead = false

@@ -3,6 +3,7 @@ using Library.Modules.Core.Identity.Contracts;
 using Library.Modules.Core.Notifications.Data;
 using Library.Modules.Core.Notifications.Services;
 using Library.Modules.Core.Shared.Events;
+using Library.Modules.Core.Shared.Services;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

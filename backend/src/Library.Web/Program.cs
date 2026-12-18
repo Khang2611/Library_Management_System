@@ -78,7 +78,7 @@ builder.Services.AddValidatorsFromAssembly(typeof(UnitOfWork).Assembly);
 // ── Identity Services ─────────────────────────────────────────────────────────
 builder.Services.AddSingleton<JwtTokenService>();
 // ── Notifications / Email Services ──────────────────────────────────────────
-builder.Services.AddScoped<Library.Modules.Core.Notifications.Services.IEmailService, Library.Modules.Core.Notifications.Services.EmailService>();
+builder.Services.AddScoped<Library.Modules.Core.Shared.Services.IEmailService, Library.Modules.Core.Notifications.Services.EmailService>();
 builder.Services.AddScoped<Library.Modules.Core.Catalog.Services.IStorageService, Library.Modules.Core.Catalog.Services.CloudflareR2StorageService>();
 
 // ── JSON Options: global enum string converter + camelCase ────────────────────

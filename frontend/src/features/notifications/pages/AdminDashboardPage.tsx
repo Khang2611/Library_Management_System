@@ -97,7 +97,7 @@ export const AdminDashboardPage: React.FC = () => {
       onClick: () => navigate('/admin/users'),
     },
     {
-      title: 'Lượt đặt trước đang chờ',
+      title: 'Lượt đặt mượn đang chờ',
       value: stats.pendingReservations,
       suffix: 'lượt',
       color: 'var(--accent)',

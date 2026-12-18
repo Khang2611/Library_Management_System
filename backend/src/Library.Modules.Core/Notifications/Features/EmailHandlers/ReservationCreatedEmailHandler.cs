@@ -3,6 +3,7 @@ using Library.Modules.Core.Identity.Contracts;
 using Library.Modules.Core.Notifications.Data;
 using Library.Modules.Core.Notifications.Services;
 using Library.Modules.Core.Shared.Events;
+using Library.Modules.Core.Shared.Services;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace Library.Modules.Core.Notifications.Features.EmailHandlers;
 
 /// <summary>
-/// Xử lý gửi email và tạo thông báo khi độc giả đăng ký giữ chỗ sách vào hàng chờ (IsReady = false).
+/// Xử lý gửi email và tạo thông báo khi độc giả đăng ký đặt mượn sách vào hàng chờ (IsReady = false).
 /// Email được gửi bất đồng bộ nền (non-blocking) qua IServiceScopeFactory để giao diện phản hồi tức thì.
 /// </summary>
 public class ReservationCreatedEmailHandler : INotificationHandler<ReservationCreatedEvent>
@@ -56,8 +57,8 @@ public class ReservationCreatedEmailHandler : INotificationHandler<ReservationCr
             var notif = new Notification
             {
                 AccountId = notification.AccountId,
-                Title = "Đăng ký giữ chỗ sách thành công",
-                Content = $"Bạn đã đăng ký giữ chỗ thành công cho tác phẩm '{bookTitle}'. Thư viện sẽ gửi thông báo và email ngay khi có sách hoàn trả.",
+                Title = "Đăng ký đặt mượn sách thành công",
+                Content = $"Bạn đã đăng ký đặt mượn thành công cho tác phẩm '{bookTitle}'. Thư viện sẽ gửi thông báo và email ngay khi có sách hoàn trả.",
                 NotificationType = NotificationType.Reserve,
                 CreatedAt = DateTime.UtcNow,
                 IsRead = false
@@ -67,7 +68,7 @@ public class ReservationCreatedEmailHandler : INotificationHandler<ReservationCr
 
             // 4. Soạn thảo email
             var appUrl = _config["FrontendUrl"] ?? _config["FRONTEND_URL"] ?? Environment.GetEnvironmentVariable("FRONTEND_URL") ?? "https://libri.id.vn";
-            var subject = "[Libri] Xác nhận đăng ký giữ chỗ sách thành công";
+            var subject = "[Libri] Xác nhận đăng ký đặt mượn sách thành công";
             var html = EmailTemplates.ReservationCreated(
                 readerName: account.FullName,
                 bookTitle: bookTitle,
@@ -84,11 +85,11 @@ public class ReservationCreatedEmailHandler : INotificationHandler<ReservationCr
                     using var scope = _scopeFactory.CreateScope();
                     var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
                     await emailService.SendEmailAsync(toEmail, subject, html, CancellationToken.None);
-                    _logger.LogInformation("Background: Đã gửi email xác nhận giữ chỗ tới {Email} (Sách: {Title})", toEmail, bookTitle);
+                    _logger.LogInformation("Background: Đã gửi email xác nhận đặt mượn tới {Email} (Sách: {Title})", toEmail, bookTitle);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Background: Lỗi khi gửi email xác nhận giữ chỗ tới {Email}", toEmail);
+                    _logger.LogError(ex, "Background: Lỗi khi gửi email xác nhận đặt mượn tới {Email}", toEmail);
                 }
             });
         }
