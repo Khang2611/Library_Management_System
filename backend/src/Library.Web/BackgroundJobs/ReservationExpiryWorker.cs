@@ -30,6 +30,12 @@ public class ReservationExpiryWorker : BackgroundService
                 {
                     _logger.LogInformation("Reservation expiry: {Count} reservations expired.", expiredCount);
                 }
+
+                var expiringSoonCount = await sender.Send(new ProcessExpiringSoonReservationsCommand(), stoppingToken);
+                if (expiringSoonCount > 0)
+                {
+                    _logger.LogInformation("Reservation expiring soon: {Count} reservations notified.", expiringSoonCount);
+                }
             }
             catch (Exception ex)
             {
