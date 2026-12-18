@@ -3,6 +3,7 @@ using MailKit.Security;
 using MimeKit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Library.Modules.Core.Shared.Services;
 
 namespace Library.Modules.Core.Notifications.Services;
 

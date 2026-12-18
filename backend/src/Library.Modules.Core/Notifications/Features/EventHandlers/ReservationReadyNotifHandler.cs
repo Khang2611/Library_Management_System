@@ -21,8 +21,8 @@ public class ReservationReadyNotifHandler : INotificationHandler<ReservationRead
         _db.Set<Notification>().Add(new Notification
         {
             AccountId = notification.AccountId,
-            Title = "Sách đặt trước đã sẵn sàng",
-            Content = $"Sách bạn đặt trước đã có. Vui lòng đến thư viện nhận sách{deadline}, quá hạn yêu cầu sẽ bị hủy.",
+            Title = "Sách đặt mượn đã sẵn sàng",
+            Content = $"Sách bạn đặt mượn đã có. Vui lòng đến thư viện nhận sách{deadline}, quá hạn yêu cầu sẽ bị hủy.",
             NotificationType = NotificationType.Reserve,
             CreatedAt = DateTime.UtcNow,
             IsRead = false

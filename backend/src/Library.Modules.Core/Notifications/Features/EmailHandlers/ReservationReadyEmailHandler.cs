@@ -2,6 +2,7 @@ using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Identity.Contracts;
 using Library.Modules.Core.Notifications.Services;
 using Library.Modules.Core.Shared.Events;
+using Library.Modules.Core.Shared.Services;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,8 +11,8 @@ using Microsoft.Extensions.Logging;
 namespace Library.Modules.Core.Notifications.Features.EmailHandlers;
 
 /// <summary>
-/// Xử lý gửi email khi sách đặt trước đã sẵn sàng tại quầy (ReservationReadyEvent).
-/// Phục vụ cả 2 trường hợp: Đặt trước có sách ngay HOẶC sách được trả về và gán từ hàng chờ.
+/// Xử lý gửi email khi sách đặt mượn đã sẵn sàng tại quầy (ReservationReadyEvent).
+/// Phục vụ cả 2 trường hợp: Đặt mượn có sách ngay HOẶC sách được trả về và gán từ hàng chờ.
 /// Gửi nền (non-blocking) qua IServiceScopeFactory để không làm chậm luồng xử lý.
 /// </summary>
 public class ReservationReadyEmailHandler : INotificationHandler<ReservationReadyEvent>
@@ -46,7 +47,7 @@ public class ReservationReadyEmailHandler : INotificationHandler<ReservationRead
             }
 
             // 2. Lấy tên sách từ bản sao nếu có
-            var bookTitle = "Tác phẩm đặt trước";
+            var bookTitle = "Tác phẩm đặt mượn";
             if (notification.BookCopyId.HasValue)
             {
                 var copies = await _sender.Send(new GetCopyInfosQuery(new[] { notification.BookCopyId.Value }), ct);
@@ -58,7 +59,7 @@ public class ReservationReadyEmailHandler : INotificationHandler<ReservationRead
 
             // 3. Soạn email thông báo sách sẵn sàng tại quầy nhận trong 48h
             var appUrl = _config["FrontendUrl"] ?? _config["FRONTEND_URL"] ?? Environment.GetEnvironmentVariable("FRONTEND_URL") ?? "https://libri.id.vn";
-            var subject = "[Libri] Sách đặt trước đã sẵn sàng nhận tại quầy";
+            var subject = "[Libri] Sách đặt mượn đã sẵn sàng nhận tại quầy";
             var html = EmailTemplates.ReservationCreated(
                 readerName: account.FullName,
                 bookTitle: bookTitle,

@@ -1,4 +1,4 @@
-namespace Library.Modules.Core.Notifications.Services;
+namespace Library.Modules.Core.Shared.Services;
 
 public enum EmailFailureType
 {
@@ -20,3 +20,4 @@ public record EmailSendResult(
     public static EmailSendResult Failed(string errorMessage, EmailFailureType failureType) =>
         new(false, errorMessage, failureType);
 }
+
