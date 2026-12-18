@@ -43,16 +43,23 @@ public class LoanDueSoonEmailHandler : INotificationHandler<LoanDueSoonEvent>
     {
         try
         {
-            // 1. Cơ chế chống spam 5 ngày: Kiểm tra xem đã gửi thông báo sắp đến hạn cho độc giả này trong vòng 5 ngày qua chưa
-            var cutoff = DateTime.UtcNow.AddDays(-5);
+            // 1. Cơ chế chống spam theo từng mốc nhắc (còn 5 ngày, 3 ngày, 1 ngày): tránh gửi lặp trong cùng 24 giờ cho cùng mốc
+            // (Trừ khoảng đệm 2 phút gần nhất để tránh nhầm với chính đợt quét hiện tại do LoanDueSoonNotifHandler vừa tạo)
+            var cutoff = DateTime.UtcNow.AddHours(-24);
+            var recentThreshold = DateTime.UtcNow.AddMinutes(-2);
+            var daysText = notification.DaysUntilDue <= 0
+                ? "hôm nay"
+                : $"còn {notification.DaysUntilDue} ngày";
             var alreadyNotified = await _db.Notifications.AnyAsync(n =>
                 n.AccountId == notification.AccountId &&
                 n.Title.Contains("sắp đến hạn") &&
-                n.CreatedAt >= cutoff, ct);
+                n.Content.Contains(daysText) &&
+                n.CreatedAt >= cutoff &&
+                n.CreatedAt < recentThreshold, ct);
 
             if (alreadyNotified)
             {
-                _logger.LogInformation("Bỏ qua gửi nhắc nhở sắp đến hạn cho AccountId {AccountId} (đã thông báo trong 5 ngày qua)", notification.AccountId);
+                _logger.LogInformation("Bỏ qua gửi nhắc nhở sắp đến hạn cho AccountId {AccountId} (đã thông báo mốc {DaysText} trong 24 giờ qua)", notification.AccountId, daysText);
                 return;
             }
 
