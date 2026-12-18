@@ -9,6 +9,7 @@ public record ReleaseCopyCommand(int BookId, int CopyId, long? ExcludeReservatio
 public record ProcessOverdueLoansCommand : IRequest<int>, ITransactionalCommand;
 public record ProcessDueSoonLoansCommand : IRequest<int>;
 public record ExpireReservationsCommand : IRequest<int>, ITransactionalCommand;
+public record ProcessExpiringSoonReservationsCommand : IRequest<int>;
 public record CirculationStatsDto(
     int TotalActiveLoans,
     int TotalOverdueLoans,
