@@ -41,4 +41,5 @@ export interface DashboardStats {
   readyReservations?: number
   waitingReservations?: number
   dueTodayLoans?: number
+  pendingIncidentReports?: number
 }

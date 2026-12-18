@@ -97,13 +97,13 @@ public static class EmailTemplates
     }
 
     /// <summary>
-    /// Kịch bản 1: Đặt trước sách thành công
+    /// Kịch bản 1: Đặt mượn sách thành công
     /// </summary>
     public static string ReservationCreated(string readerName, string bookTitle, bool isReady, DateTime? expiresAt, string appUrl)
     {
         var title = isReady 
-            ? "Sách đặt trước đã sẵn sàng tại quầy" 
-            : "Đăng ký giữ chỗ sách thành công";
+            ? "Sách đặt mượn đã sẵn sàng tại quầy" 
+            : "Đăng ký đặt mượn sách thành công";
 
         var badgeText = isReady ? "Sẵn sàng nhận sách" : "Đã vào hàng chờ";
         var badgeColor = isReady ? "#003D28" : "#854d0e"; // Xanh đậm hoặc Vàng đất
@@ -119,7 +119,7 @@ public static class EmailTemplates
                 Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
             </p>
             <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
-                Cuốn sách <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong> mà bạn vừa đặt trước hiện đã có sẵn một bản sao tại quầy tiếp đón của thư viện.
+                Cuốn sách <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong> mà bạn vừa đặt mượn hiện đã có sẵn một bản sao tại quầy tiếp đón của thư viện.
             </p>
             <div style="background-color: #f9f6f0; border: 1px solid #e5dfd5; border-radius: 6px; padding: 16px; margin: 20px 0;">
                 <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Tác phẩm:</strong> {WebUtility.HtmlEncode(bookTitle)}</p>
@@ -135,7 +135,7 @@ public static class EmailTemplates
                 Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
             </p>
             <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
-                Bạn đã đăng ký giữ chỗ thành công cho tác phẩm <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong>.
+                Bạn đã đăng ký đặt mượn thành công cho tác phẩm <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong>.
             </p>
             <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
                 Hiện tại tất cả các bản sao của cuốn sách này đang được mượn bởi các bạn đọc khác. Hệ thống đã đưa bạn vào hàng đợi ưu tiên.
@@ -144,7 +144,7 @@ public static class EmailTemplates
             note = "Ngay khi có độc giả hoàn trả bản sao về thư viện, hệ thống sẽ tự động gán sách và gửi email thông báo kèm thời hạn nhận sách cho bạn.";
         }
 
-        return WrapLayout(title, badgeText, badgeColor, body, "Quản lý phiếu đặt trước", $"{appUrl.TrimEnd('/')}/my-loans", note);
+        return WrapLayout(title, badgeText, badgeColor, body, "Quản lý phiếu đặt mượn", $"{appUrl.TrimEnd('/')}/my-loans", note);
     }
 
     /// <summary>
@@ -170,7 +170,7 @@ public static class EmailTemplates
             </p>
         </div>
         <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
-            Trong thời gian bị khóa, các quyền mượn sách mới, gia hạn sách và đặt trước sách của bạn sẽ tạm thời bị ngưng kích hoạt.
+            Trong thời gian bị khóa, các quyền mượn sách mới, gia hạn sách và đặt mượn sách của bạn sẽ tạm thời bị ngưng kích hoạt.
         </p>
         """;
 
@@ -200,7 +200,7 @@ public static class EmailTemplates
             <p style="margin: 0; font-size: 14px; color: #b45309;"><strong>Ngày hạn trả:</strong> {dueDate:dd/MM/yyyy} (Còn {daysUntilDue} ngày)</p>
         </div>
         <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
-            Nếu bạn vẫn còn nhu cầu tiếp tục đọc, bạn có thể thực hiện <strong>Gia hạn sách trực tuyến</strong> ngay trên website nếu cuốn sách chưa có người khác đặt trước.
+            Nếu bạn vẫn còn nhu cầu tiếp tục đọc, bạn có thể thực hiện <strong>Gia hạn sách trực tuyến</strong> ngay trên website nếu cuốn sách chưa có người khác đặt mượn.
         </p>
         """;
 
@@ -240,6 +240,127 @@ public static class EmailTemplates
         var note = "Nếu bạn đã hoàn trả sách trong ngày hôm nay nhưng vẫn nhận được email này, xin vui lòng kiểm tra lại trạng thái trên website hoặc liên hệ thủ thư để được xác nhận.";
 
         return WrapLayout(title, badgeText, badgeColor, body, "Kiểm tra khoản phạt & sách", $"{appUrl.TrimEnd('/')}/my-loans", note);
+    }
+
+    /// <summary>
+    /// Kịch bản 5: Bạn đọc gửi báo cáo mất/hỏng sách (gửi cho Thủ thư/Admin)
+    /// </summary>
+    public static string IncidentReportSubmitted(
+        string staffName,
+        string readerName,
+        string bookTitle,
+        string barcode,
+        string incidentTypeLabel,
+        DateOnly occurredOn,
+        string appUrl)
+    {
+        var title = $"Báo cáo sự cố sách mới từ độc giả {readerName}";
+        var badgeText = "Chờ xác nhận";
+        var badgeColor = "#b45309";
+
+        var body = $"""
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Xin chào <strong>{WebUtility.HtmlEncode(staffName)}</strong>,
+        </p>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Độc giả <strong>{WebUtility.HtmlEncode(readerName)}</strong> vừa gửi một báo cáo sự cố sách cần được thủ thư kiểm tra và xác nhận:
+        </p>
+        <div style="background-color: #fdf6ec; border: 1px solid #f9dfb5; border-radius: 6px; padding: 16px; margin: 20px 0;">
+            <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Tên sách:</strong> {WebUtility.HtmlEncode(bookTitle)} ({WebUtility.HtmlEncode(barcode)})</p>
+            <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Loại sự cố:</strong> {WebUtility.HtmlEncode(incidentTypeLabel)}</p>
+            <p style="margin: 0; font-size: 14px; color: #b45309;"><strong>Ngày xảy ra:</strong> {occurredOn:dd/MM/yyyy}</p>
+        </div>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Trong thời gian chờ xử lý, dòng mượn sách này đã tạm dừng tính quá hạn và tiền phạt tự động. Vui lòng truy cập trang quản trị để xem ảnh minh chứng và duyệt/từ chối báo cáo.
+        </p>
+        """;
+
+        var note = "Email này được gửi tự động tới đội ngũ thủ thư khi có báo cáo sự cố mới từ bạn đọc.";
+        return WrapLayout(title, badgeText, badgeColor, body, "Xem báo cáo sự cố chờ duyệt", $"{appUrl.TrimEnd('/')}/admin/incident-reports", note);
+    }
+
+    /// <summary>
+    /// Kịch bản 6: Kết quả duyệt / từ chối báo cáo sự cố (gửi cho Bạn đọc)
+    /// </summary>
+    public static string IncidentReportReviewed(
+        string readerName,
+        string bookTitle,
+        string incidentTypeLabel,
+        bool approved,
+        string? rejectReason,
+        decimal? compensationAmount,
+        string appUrl)
+    {
+        var title = approved
+            ? "Báo cáo sự cố sách đã được xác nhận"
+            : "Báo cáo sự cố sách bị từ chối";
+        var badgeText = approved ? "Đã xác nhận" : "Bị từ chối";
+        var badgeColor = approved ? "#1F3A2E" : "#991b1b";
+
+        var detailHtml = approved
+            ? $"""
+               <div style="background-color: #f0f9f4; border: 1px solid #b8e2cb; border-radius: 6px; padding: 16px; margin: 20px 0;">
+                   <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Tên sách:</strong> {WebUtility.HtmlEncode(bookTitle)}</p>
+                   <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Loại sự cố:</strong> {WebUtility.HtmlEncode(incidentTypeLabel)}</p>
+                   <p style="margin: 0; font-size: 14px; color: #1F3A2E;"><strong>Mức bồi thường áp dụng:</strong> {(compensationAmount ?? 0):N0} VNĐ</p>
+               </div>
+               <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+                   Thủ thư đã xác nhận biên bản sự cố và lập phiếu phạt bồi thường tương ứng. Vui lòng kiểm tra mục <strong>Phiếu phạt của tôi</strong> để hoàn tất thanh toán tại quầy.
+               </p>
+               """
+            : $"""
+               <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 16px; margin: 20px 0;">
+                   <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Tên sách:</strong> {WebUtility.HtmlEncode(bookTitle)}</p>
+                   <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Loại sự cố:</strong> {WebUtility.HtmlEncode(incidentTypeLabel)}</p>
+                   <p style="margin: 0; font-size: 14px; color: #991b1b;"><strong>Lý do từ chối:</strong> {WebUtility.HtmlEncode(rejectReason ?? "Không hợp lệ")}</p>
+               </div>
+               <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+                   Sách đã được khôi phục về trạng thái đang mượn theo hạn trả ban đầu. Vui lòng kiểm tra lại thông tin tại mục <strong>Sách mượn của tôi</strong> hoặc liên hệ quầy thủ thư nếu cần hỗ trợ.
+               </p>
+               """;
+
+        var body = $"""
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
+        </p>
+        {detailHtml}
+        """;
+
+        var ctaUrl = approved ? $"{appUrl.TrimEnd('/')}/my-fines" : $"{appUrl.TrimEnd('/')}/my-loans";
+        var ctaLabel = approved ? "Xem phiếu phạt của tôi" : "Xem sách mượn của tôi";
+        var note = "Nếu có thắc mắc về kết quả xử lý, vui lòng liên hệ trực tiếp quầy thủ thư.";
+
+        return WrapLayout(title, badgeText, badgeColor, body, ctaLabel, ctaUrl, note);
+    }
+
+    /// <summary>
+    /// Kịch bản 7: Nhắc nhở yêu cầu đặt mượn đã sẵn sàng sắp hết hạn giữ tại quầy
+    /// </summary>
+    public static string ReservationExpiringSoon(string readerName, string bookTitle, DateTime expiresAt, string appUrl)
+    {
+        var title = "Sách đặt mượn sắp hết hạn giữ tại quầy";
+        var badgeText = "Sắp hết hạn";
+        var badgeColor = "#b45309";
+        var deadlineText = expiresAt.AddHours(7).ToString("HH:mm dd/MM/yyyy");
+
+        var body = $"""
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
+        </p>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Cuốn sách <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong> mà bạn đặt mượn hiện vẫn đang được giữ tại quầy, nhưng sắp hết thời hạn nhận sách.
+        </p>
+        <div style="background-color: #fdf6ec; border: 1px solid #f9dfb5; border-radius: 6px; padding: 16px; margin: 20px 0;">
+            <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Tên sách:</strong> {WebUtility.HtmlEncode(bookTitle)}</p>
+            <p style="margin: 0; font-size: 14px; color: #b45309;"><strong>Hạn chót nhận sách:</strong> {deadlineText}</p>
+        </div>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Vui lòng đến quầy thủ thư nhận sách trước thời điểm trên. Sau thời hạn này, yêu cầu đặt mượn sẽ tự động hết hiệu lực và bản sao sẽ được chuyển cho bạn đọc tiếp theo.
+        </p>
+        """;
+
+        var note = "Nếu bạn không còn nhu cầu mượn sách, bạn có thể hủy yêu cầu đặt mượn trực tuyến để nhường lượt cho bạn đọc khác.";
+        return WrapLayout(title, badgeText, badgeColor, body, "Xem phiếu đặt mượn của tôi", $"{appUrl.TrimEnd('/')}/my-loans", note);
     }
 }
 

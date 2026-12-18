@@ -18,4 +18,4 @@ public class Notification
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-public enum NotificationType { Reserve, Borrow, Return, Fine, System }
+public enum NotificationType { Reserve, Borrow, Return, Fine, System, Policy }

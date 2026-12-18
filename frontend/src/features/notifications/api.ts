@@ -110,6 +110,7 @@ export const notificationsApi = {
       readyReservations: Number(data.readyReservations ?? 0),
       waitingReservations: Number(data.waitingReservations ?? 0),
       dueTodayLoans: Number(data.dueTodayLoans ?? 0),
+      pendingIncidentReports: Number(data.pendingIncidentReports ?? 0),
     }
   },
 }
