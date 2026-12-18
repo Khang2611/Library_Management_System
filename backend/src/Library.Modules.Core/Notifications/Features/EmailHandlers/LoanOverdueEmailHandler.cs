@@ -1,7 +1,10 @@
+using Library.Modules.Core.Billing.Services;
 using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Identity.Contracts;
 using Library.Modules.Core.Notifications.Data;
 using Library.Modules.Core.Notifications.Services;
+using Library.Modules.Core.Policy.Contracts;
+using Library.Modules.Core.Shared;
 using Library.Modules.Core.Shared.Events;
 using Library.Modules.Core.Shared.Services;
 using MediatR;
@@ -72,11 +75,15 @@ public class LoanOverdueEmailHandler : INotificationHandler<LoanOverdueEvent>
             var copies = await _sender.Send(new GetCopyInfosQuery(new[] { notification.BookCopyId }), ct);
             var bookTitle = copies.TryGetValue(notification.BookCopyId, out var copy) ? copy.BookTitle : "Sách mượn";
 
-            // 4. Tính toán số ngày quá hạn và tiền phạt tạm tính theo múi giờ Việt Nam (+7)
-            // Phí phạt mặc định: 5.000 VNĐ / ngày trễ
-            var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
-            var daysOverdue = Math.Max(1, today.DayNumber - notification.DueDate.DayNumber);
-            var fineAmount = daysOverdue * 5000m;
+            // 4. Tính toán số ngày quá hạn và tiền phạt theo từng đoạn quy định hiệu lực (kèm trần phạt nếu có BookValue)
+            var today = VietnamTime.Today();
+            var startDate = notification.DueDate.AddDays(1);
+            var timeline = startDate <= today
+                ? await _sender.Send(new GetPolicyTimelineQuery(startDate, today), ct)
+                : await _sender.Send(new GetPolicyTimelineQuery(today, today), ct);
+            var calc = OverdueFineCalculator.Calculate(notification.DueDate, today, copy?.BookValue, timeline);
+            var daysOverdue = Math.Max(1, calc.OverdueDays);
+            var fineAmount = calc.FinalAmount;
 
             // 5. Soạn thảo email
             var appUrl = _config["FrontendUrl"] ?? _config["FRONTEND_URL"] ?? Environment.GetEnvironmentVariable("FRONTEND_URL") ?? "https://libri.id.vn";

@@ -216,6 +216,7 @@ if (!builder.Environment.IsEnvironment("RateLimitTest"))
 {
     builder.Services.AddHostedService<Library.Web.BackgroundJobs.OverdueCheckWorker>();
     builder.Services.AddHostedService<Library.Web.BackgroundJobs.ReservationExpiryWorker>();
+    builder.Services.AddHostedService<Library.Web.BackgroundJobs.PolicyActivationWorker>();
 }
 
 builder.Services.AddHealthChecks();

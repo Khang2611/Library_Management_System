@@ -1,5 +1,6 @@
 using Library.Modules.Core.Circulation.Contracts;
 using Library.Modules.Core.Circulation.Data;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared.Events;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -11,22 +12,24 @@ namespace Library.Modules.Core.Circulation.Features.ProcessExpiringSoonReservati
 /// </summary>
 public sealed class ProcessExpiringSoonReservationsHandler : IRequestHandler<ProcessExpiringSoonReservationsCommand, int>
 {
-    private const int DefaultReservationHoldHours = 48;
     private readonly CirculationDbContext _db;
     private readonly IMediator _mediator;
+    private readonly ISender _sender;
 
     public ProcessExpiringSoonReservationsHandler(
         CirculationDbContext db,
-        IMediator mediator)
+        IMediator mediator,
+        ISender sender)
     {
         _db = db;
         _mediator = mediator;
+        _sender = sender;
     }
 
     public async Task<int> Handle(ProcessExpiringSoonReservationsCommand request, CancellationToken ct)
     {
-        // Mặc định giữ chỗ 48h (cửa sổ nhắc trước 12h); có thể lấy từ GetLibraryPolicyQuery khi tích hợp module Policy
-        var windowHours = Math.Min(12, Math.Max(1, DefaultReservationHoldHours / 2));
+        var policy = await _sender.Send(new GetLibraryPolicyQuery(), ct);
+        var windowHours = Math.Min(12, Math.Max(1, policy.ReservationHoldHours / 2));
 
         var now = DateTime.UtcNow;
         var deadline = now.AddHours(windowHours);
@@ -50,4 +53,3 @@ public sealed class ProcessExpiringSoonReservationsHandler : IRequestHandler<Pro
         return expiringSoon.Count;
     }
 }
-

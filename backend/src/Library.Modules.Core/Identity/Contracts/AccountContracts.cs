@@ -27,3 +27,7 @@ public record GetAccountContactsQuery(IReadOnlyCollection<int> AccountIds)
 
 public record GetStaffContactsQuery() : IRequest<List<AccountContactDto>>;
 
+public record GetActiveReaderIdsQuery() : IRequest<List<int>>;
+
+public record GetActiveStaffIdsQuery() : IRequest<List<int>>;
+

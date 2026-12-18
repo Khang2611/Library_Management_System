@@ -1,5 +1,7 @@
 using Library.Modules.Core.Circulation.Contracts;
 using Library.Modules.Core.Circulation.Data;
+using Library.Modules.Core.Policy.Contracts;
+using Library.Modules.Core.Shared;
 using Library.Modules.Core.Shared.Events;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -22,17 +24,15 @@ public sealed class ProcessDueSoonLoansHandler : IRequestHandler<ProcessDueSoonL
 
     public async Task<int> Handle(ProcessDueSoonLoansCommand request, CancellationToken ct)
     {
-        // Múi giờ Việt Nam (UTC+7)
-        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
-        var minDueDate = today.AddDays(1);
-        var maxDueDate = today.AddDays(5);
+        var today = VietnamTime.Today();
+        var targetDates = new[] { today.AddDays(5), today.AddDays(3), today.AddDays(1) };
 
         var dueSoonDetails = await _db.LoanSlipDetails
             .Include(d => d.LoanSlip)
             .Where(d => d.Status == LoanDetailStatus.Borrowing &&
                         d.LoanSlip.Status == LoanStatus.Borrowing &&
-                        ((d.DueDate != null && d.DueDate >= minDueDate && d.DueDate <= maxDueDate) ||
-                         (d.DueDate == null && d.LoanSlip.DueDate >= minDueDate && d.LoanSlip.DueDate <= maxDueDate)))
+                        ((d.DueDate != null && targetDates.Contains(d.DueDate.Value)) ||
+                         (d.DueDate == null && targetDates.Contains(d.LoanSlip.DueDate))))
             .ToListAsync(ct);
 
         foreach (var detail in dueSoonDetails)
@@ -51,4 +51,3 @@ public sealed class ProcessDueSoonLoansHandler : IRequestHandler<ProcessDueSoonL
         return dueSoonDetails.Count;
     }
 }
-
