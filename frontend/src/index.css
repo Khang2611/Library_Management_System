@@ -506,14 +506,69 @@ button:disabled,
   border-color: #183025 !important;
 }
 
-/* Bảo toàn tuyệt đối button vô hiệu hóa (disabled) */
+/* Bảo toàn tuyệt đối button vô hiệu hóa (disabled) và đảm bảo độ tương phản chữ */
 .ant-btn:disabled,
 .ant-btn.ant-btn-disabled,
 button:disabled {
   pointer-events: none !important;
   cursor: not-allowed !important;
-  opacity: 0.55 !important;
+  opacity: 0.7 !important;
   transition: none !important;
+}
+
+.ant-btn-primary:disabled,
+.ant-btn-primary.ant-btn-disabled {
+  background-color: var(--muted) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--muted-foreground) !important;
+  opacity: 0.92 !important;
+}
+
+.ant-btn-primary:disabled *,
+.ant-btn-primary.ant-btn-disabled *,
+.ant-btn-primary:disabled .anticon,
+.ant-btn-primary.ant-btn-disabled .anticon svg {
+  color: var(--muted-foreground) !important;
+  fill: var(--muted-foreground) !important;
+}
+
+/* ==========================================================================
+   HỆ THỐNG BỐ CỤC FORM PAGE DÙNG CHUNG (FORM PAGE LAYOUT SYSTEM)
+   ========================================================================== */
+.form-page-shell {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-page-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-page-actions {
+  margin-top: var(--sp-5);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.form-page-actions-start {
+  justify-content: flex-start;
+}
+
+@media (max-width: 575px) {
+  .form-page-actions,
+  .form-page-actions-start {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .form-page-actions .ant-btn,
+  .form-page-actions-start .ant-btn {
+    width: 100%;
+  }
 }
 
 
@@ -677,3 +732,105 @@ button:disabled {
   word-break: break-word;
   font-family: var(--font-sans);
 }
+
+/* ==========================================================================
+   Ant Design Alert - High-Contrast Light Theme Overrides
+   Đảm bảo tất cả các thông báo Alert luôn có nền sáng, tương phản cao, dễ đọc
+   ========================================================================== */
+.ant-alert-info {
+  background-color: #F0F9F4 !important;
+  border: 1px solid #B8E2CB !important;
+}
+.ant-alert-info .ant-alert-message {
+  color: #143224 !important;
+  font-weight: 600 !important;
+}
+.ant-alert-info .ant-alert-description {
+  color: #2D4C3C !important;
+}
+.ant-alert-info .ant-alert-icon {
+  color: #1F3A2E !important;
+}
+
+.ant-alert-success {
+  background-color: #F0F9F4 !important;
+  border: 1px solid #B8E2CB !important;
+}
+.ant-alert-success .ant-alert-message {
+  color: #143224 !important;
+  font-weight: 600 !important;
+}
+.ant-alert-success .ant-alert-description {
+  color: #2D4C3C !important;
+}
+.ant-alert-success .ant-alert-icon {
+  color: #1F3A2E !important;
+}
+
+.ant-alert-warning {
+  background-color: #FDF9EE !important;
+  border: 1px solid #EEDCB8 !important;
+}
+.ant-alert-warning .ant-alert-message {
+  color: #5C4308 !important;
+  font-weight: 600 !important;
+}
+.ant-alert-warning .ant-alert-description {
+  color: #6E5316 !important;
+}
+.ant-alert-warning .ant-alert-icon {
+  color: #B08D3C !important;
+}
+
+.ant-alert-error {
+  background-color: #FDF3F2 !important;
+  border: 1px solid #F3C7C4 !important;
+}
+.ant-alert-error .ant-alert-message {
+  color: #631B18 !important;
+  font-weight: 600 !important;
+}
+.ant-alert-error .ant-alert-description {
+  color: #7A2E2B !important;
+}
+.ant-alert-error .ant-alert-icon {
+  color: #7A2E2B !important;
+}
+
+/* ---------- NUMERIC INPUT SHAKE & VALIDATION ---------- */
+@keyframes libri-input-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.libri-input-invalid.ant-input,
+.libri-input-invalid.ant-input-affix-wrapper {
+  border-color: #cf1322 !important;
+  box-shadow: 0 0 0 2px rgba(207, 19, 34, 0.14) !important;
+}
+
+.libri-input-invalid-shake {
+  animation: libri-input-shake 0.35s ease-in-out;
+}
+
+.libri-numeric-error-text {
+  color: #cf1322;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+

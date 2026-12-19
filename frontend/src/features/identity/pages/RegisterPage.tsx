@@ -18,6 +18,7 @@ import type { RegisterRequest } from '../types'
 import type { CurrentUser, UserRole } from '@/shared/api/types'
 import { mutedTextStyle, radiusStyle } from '@/shared/styles/ui'
 import { getErrorMessage } from '@/shared/utils/format'
+import { DigitInput } from '@/shared/components/NumericInput'
 
 const { Title, Text } = Typography
 
@@ -519,10 +520,11 @@ export const RegisterPage: React.FC = () => {
                     },
                   ]}
                 >
-                  <Input
+                  <DigitInput
                     prefix={<PhoneOutlined style={mutedTextStyle} />}
                     placeholder="0912345678"
                     size="large"
+                    maxLength={11}
                     style={radiusStyle}
                     onBlur={() => markTouched('phone')}
                   />

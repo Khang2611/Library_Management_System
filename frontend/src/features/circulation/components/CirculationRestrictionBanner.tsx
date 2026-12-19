@@ -12,7 +12,7 @@ interface CirculationRestrictionBannerProps {
 }
 
 /**
- * Banner cảnh báo bạn đọc khi tài khoản bị hạn chế chức năng mượn/đặt trước sách.
+ * Banner cảnh báo bạn đọc khi tài khoản bị hạn chế chức năng mượn/đặt mượn sách.
  * Hiển thị:
  *   - Màu đỏ: Tài khoản bị khóa hoàn toàn (Admin khóa)
  *   - Màu vàng: Chức năng lưu thông bị tạm khóa do nợ phạt quá hạn hoặc sách quá hạn
@@ -101,7 +101,7 @@ export const CirculationRestrictionBanner: React.FC<CirculationRestrictionBanner
       type="warning"
       showIcon
       icon={<WarningOutlined />}
-      message="Chức năng mượn & đặt trước tạm thời bị hạn chế"
+      message="Chức năng mượn & đặt mượn tạm thời bị hạn chế"
       description={
         <div>
           <div style={{ marginBottom: 8 }}>

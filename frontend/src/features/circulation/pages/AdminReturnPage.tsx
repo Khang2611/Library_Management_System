@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
-import { Card, Select, Button, Table, Spin, Empty, Input, Space } from 'antd'
+import { Card, Select, Button, Table, Spin, Empty, Input, Space, Row, Col } from 'antd'
 import { appMessage as message } from '@/shared/utils/appFeedback'
 import type { ColumnsType } from 'antd/es/table'
 import { CheckOutlined, WarningOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
@@ -13,7 +13,7 @@ import { SpineTag } from '@/shared/components/SpineTag'
 import { BookTitleCell } from '@/shared/components/BookTitleCell'
 import { formatDate, getErrorMessage } from '@/shared/utils/format'
 import { cardStyle, mutedText13Style, primaryButtonStyle, radiusStyle } from '@/shared/styles/ui'
-import { calculateOverdueFine } from '@/features/billing/utils/fineCalculation'
+import { calculateOverdueFine } from '@/features/billing'
 
 export const AdminReturnPage: React.FC = () => {
   const navigate = useNavigate()
@@ -206,6 +206,7 @@ export const AdminReturnPage: React.FC = () => {
       width: 150,
       render: (status: string, record: LoanDetailDto) => {
         if (status === 'Returned') return <SpineTag variant="neutral">Đã trả</SpineTag>
+        if (status === 'IncidentReported') return <SpineTag variant="warning">Chờ xác nhận sự cố</SpineTag>
         if (status === 'Damaged') return <SpineTag variant="warning">Đã báo hỏng</SpineTag>
         if (status === 'Lost') return <SpineTag variant="danger">Đã báo mất</SpineTag>
         if (status === 'Overdue') {
@@ -258,85 +259,88 @@ export const AdminReturnPage: React.FC = () => {
         ]}
       />
 
-      <div style={{ maxWidth: 920 }}>
+      <div className="form-page-shell">
         {/* Chọn phiếu mượn */}
-        <Card className="catalog-card" style={{ ...cardStyle, marginBottom: 'var(--sp-5)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-2)', flexWrap: 'wrap', gap: 8 }}>
-            <label style={{ fontWeight: 600, color: 'var(--foreground)' }}>
+        <Card className="catalog-card form-page-card" style={{ ...cardStyle, marginBottom: 'var(--sp-5)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-3)', flexWrap: 'wrap', gap: 8 }}>
+            <label htmlFor="return-loan-select" style={{ fontWeight: 600, color: 'var(--foreground)' }}>
               Chọn phiếu mượn đang lưu hành hoặc nhập mã phiếu:
             </label>
-            <Button size="small" icon={<ReloadOutlined />} onClick={() => loadLoans(selectedLoanId)} loading={loansLoading}>
+            <Button size="small" icon={<ReloadOutlined />} onClick={() => loadLoans(selectedLoanId)} loading={loansLoading} style={radiusStyle}>
               Tải lại danh sách
             </Button>
           </div>
-          <Space direction="vertical" style={{ width: '100%' }} size={10}>
-            <Select
-              showSearch
-              filterOption={false}
-              onSearch={handleSearchLoans}
-              onClear={() => loadLoans(selectedLoanId)}
-              allowClear
-              placeholder={loansLoading ? 'Đang tải danh sách phiếu mượn...' : 'Gõ để tìm theo số phiếu, tên bạn đọc hoặc mã vạch sách'}
-              value={selectedLoanId}
-              onChange={handleSelectLoan}
-              loading={loansLoading}
-              notFoundContent={loansLoading ? <Spin size="small" /> : 'Không tìm thấy phiếu mượn đang mở phù hợp'}
-              style={{ width: '100%' }}
-              options={loans.map((l) => ({
-                label: `${l.slipNumber} • ${l.readerName} (Ngày mượn: ${formatDate(l.borrowDate)})`,
-                value: l.id,
-              }))}
-            />
-            <Space.Compact style={{ maxWidth: 420, width: '100%' }}>
-              <Input
-                prefix={<SearchOutlined />}
-                placeholder="Mở nhanh theo số phiếu (LS-15), tên bạn đọc hoặc mã vạch"
-                value={lookupLoanIdInput}
-                onChange={(e) => setLookupLoanIdInput(e.target.value)}
-                onPressEnter={handleOpenById}
+          <Row gutter={[16, 12]} align="middle">
+            <Col xs={24} lg={14}>
+              <Select
+                id="return-loan-select"
+                showSearch
+                filterOption={false}
+                onSearch={handleSearchLoans}
+                onClear={() => loadLoans(selectedLoanId)}
+                allowClear
+                placeholder={loansLoading ? 'Đang tải danh sách phiếu mượn...' : 'Gõ để tìm theo số phiếu, tên bạn đọc hoặc mã vạch sách'}
+                value={selectedLoanId}
+                onChange={handleSelectLoan}
+                loading={loansLoading}
+                notFoundContent={loansLoading ? <Spin size="small" /> : 'Không tìm thấy phiếu mượn đang mở phù hợp'}
+                style={{ width: '100%' }}
+                options={loans.map((l) => ({
+                  label: `${l.slipNumber} • ${l.readerName} (Ngày mượn: ${formatDate(l.borrowDate)})`,
+                  value: l.id,
+                }))}
               />
-              <Button onClick={handleOpenById}>Tìm &amp; Mở</Button>
-            </Space.Compact>
-          </Space>
+            </Col>
+            <Col xs={24} lg={10}>
+              <Space.Compact style={{ width: '100%' }}>
+                <Input
+                  aria-label="Mở nhanh phiếu mượn"
+                  prefix={<SearchOutlined />}
+                  placeholder="Mở nhanh theo số phiếu (LS-15), tên bạn đọc hoặc mã vạch"
+                  value={lookupLoanIdInput}
+                  onChange={(e) => setLookupLoanIdInput(e.target.value)}
+                  onPressEnter={handleOpenById}
+                />
+                <Button onClick={handleOpenById}>Tìm &amp; Mở</Button>
+              </Space.Compact>
+            </Col>
+          </Row>
         </Card>
 
         {detailLoading && (
-          <Card className="catalog-card" style={{ ...cardStyle, textAlign: 'center', padding: 'var(--sp-8)' }}>
+          <Card className="catalog-card form-page-card" style={{ ...cardStyle, textAlign: 'center', padding: 'var(--sp-8)' }}>
             <Spin description="Đang tải chi tiết các tài liệu trong phiếu mượn..." />
           </Card>
         )}
 
         {!detailLoading && selectedLoan && (
-          <Card className="catalog-card" style={cardStyle}>
-            <div
+          <Card className="catalog-card form-page-card" style={cardStyle}>
+            <Row
+              gutter={[16, 10]}
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: 'var(--sp-2)',
                 marginBottom: 'var(--sp-4)',
                 paddingBottom: 'var(--sp-3)',
                 borderBottom: '1px dashed var(--border)',
               }}
             >
-              <div>
+              <Col xs={24} sm={12} xl={8}>
                 <span style={mutedText13Style}>Bạn đọc: </span>
                 <strong style={{ color: 'var(--foreground)' }}>{selectedLoan.readerName}</strong>
                 {selectedLoan.readerEmail ? ` (${selectedLoan.readerEmail})` : ''}
-              </div>
-              <div>
+              </Col>
+              <Col xs={12} sm={12} xl={5}>
                 <span style={mutedText13Style}>Số phiếu: </span>
                 <SpineTag variant="primary">{selectedLoan.slipNumber}</SpineTag>
-              </div>
-              <div>
+              </Col>
+              <Col xs={12} sm={12} xl={5}>
                 <span style={mutedText13Style}>Ngày mượn: </span>
                 <strong>{formatDate(selectedLoan.borrowDate)}</strong>
-              </div>
-              <div>
+              </Col>
+              <Col xs={24} sm={12} xl={6} style={{ textAlign: 'left' }}>
                 <span style={mutedText13Style}>Hạn trả: </span>
                 <strong style={{ color: 'var(--accent)' }}>{formatDate(selectedLoan.dueDate)}</strong>
-              </div>
-            </div>
+              </Col>
+            </Row>
 
             <Table
               rowSelection={{
@@ -352,12 +356,13 @@ export const AdminReturnPage: React.FC = () => {
               rowKey="id"
               pagination={false}
               bordered
+              scroll={{ x: 760 }}
               locale={{
                 emptyText: <Empty description="Phiếu mượn này không có chi tiết bản sao nào." />,
               }}
             />
 
-            <div style={{ marginTop: 'var(--sp-5)', display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-3)' }}>
+            <div className="form-page-actions">
               <Button onClick={() => navigate('/admin/loans')} style={radiusStyle}>Hủy bỏ</Button>
               <Button
                 type="primary"
@@ -374,7 +379,7 @@ export const AdminReturnPage: React.FC = () => {
         )}
 
         {!detailLoading && !selectedLoan && loans.length === 0 && !loansLoading && (
-          <Card className="catalog-card" style={{ ...cardStyle, textAlign: 'center', padding: 'var(--sp-6)' }}>
+          <Card className="catalog-card form-page-card" style={{ ...cardStyle, textAlign: 'center', padding: 'var(--sp-6)' }}>
             <Empty description="Hiện không có phiếu mượn nào cần trả sách trong hệ thống." />
           </Card>
         )}

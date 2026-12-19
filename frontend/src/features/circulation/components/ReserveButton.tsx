@@ -20,7 +20,7 @@ interface ReserveBlockAction {
   to: string
 }
 
-/** Xác định trang cá nhân phù hợp giúp bạn đọc xử lý nguyên nhân bị từ chối đặt trước. */
+/** Xác định trang cá nhân phù hợp giúp bạn đọc xử lý nguyên nhân bị từ chối đặt mượn. */
 function getReserveBlockAction(errorText: string): ReserveBlockAction | null {
   const normalized = errorText.toLowerCase()
   if (normalized.includes('phạt') || normalized.includes('nợ')) {
@@ -29,9 +29,9 @@ function getReserveBlockAction(errorText: string): ReserveBlockAction | null {
   if (
     normalized.includes('quá hạn') ||
     normalized.includes('đang mượn') ||
-    normalized.includes('yêu cầu đặt trước')
+    normalized.includes('yêu cầu đặt mượn')
   ) {
-    return { label: 'Xem sách mượn & đặt trước', to: '/my-loans' }
+    return { label: 'Xem sách mượn & đặt mượn', to: '/my-loans' }
   }
   return null
 }
@@ -51,7 +51,7 @@ export const ReserveButton: React.FC<ReserveButtonProps> = ({
 
   const handleClick = () => {
     if (!isAuthenticated) {
-      message.info('Vui lòng đăng nhập thẻ để thực hiện đặt trước sách')
+      message.info('Vui lòng đăng nhập thẻ để thực hiện đặt mượn sách')
       navigate('/login')
       return
     }
@@ -69,11 +69,11 @@ export const ReserveButton: React.FC<ReserveButtonProps> = ({
       setLoading(true)
       setReserveError(null)
       await circulationApi.createReservation({ bookId })
-      message.success(`Đặt trước thành công cuốn "${bookTitle || 'sách'}"!`)
+      message.success(`Đặt mượn thành công cuốn "${bookTitle || 'sách'}"!`)
       setReserved(true)
       setModalOpen(false)
     } catch (err: unknown) {
-      const errMsg = getErrorMessage(err, 'Đặt trước thất bại')
+      const errMsg = getErrorMessage(err, 'Đặt mượn thất bại')
       setReserveError(errMsg)
       message.error(errMsg)
     } finally {
@@ -97,20 +97,20 @@ export const ReserveButton: React.FC<ReserveButtonProps> = ({
           fontWeight: 600,
         }}
       >
-        {reserved ? 'Đã đăng ký đặt trước' : 'Đặt trước tài liệu này'}
+        {reserved ? 'Đã đăng ký đặt mượn' : 'Đặt mượn tài liệu này'}
       </Button>
 
       <Modal
         title={
           <span style={modalTitleStyle}>
-            Xác Nhận Đặt Giữ Chỗ Sách
+            Xác Nhận Đặt Mượn Sách
           </span>
         }
         open={modalOpen}
         onOk={handleConfirmReserve}
         confirmLoading={loading}
         onCancel={handleCloseModal}
-        okText="Xác nhận giữ chỗ"
+        okText="Xác nhận đặt mượn"
         cancelText="Đóng"
         okButtonProps={{ style: primaryButtonStyle, disabled: Boolean(reserveError) }}
         cancelButtonProps={{ style: radiusStyle }}
@@ -120,7 +120,7 @@ export const ReserveButton: React.FC<ReserveButtonProps> = ({
             <Alert
               type="error"
               showIcon
-              title="Không thể thực hiện đặt trước"
+              title="Không thể thực hiện đặt mượn"
               description={
                 <div>
                   <div>{reserveError}</div>
@@ -147,7 +147,7 @@ export const ReserveButton: React.FC<ReserveButtonProps> = ({
           )}
 
           <p style={{ margin: '0 0 var(--sp-3)' }}>
-            Bạn đang đăng ký đặt trước cuốn:
+            Bạn đang đăng ký đặt mượn cuốn:
           </p>
           <div
             style={{
@@ -162,7 +162,7 @@ export const ReserveButton: React.FC<ReserveButtonProps> = ({
             {bookTitle || 'Tài liệu thư viện'}
           </div>
           <p style={{ fontSize: 13, color: 'var(--muted-foreground)', margin: 0, lineHeight: 1.6 }}>
-            <strong>Lưu ý:</strong> Mỗi bạn đọc được đặt trước tối đa <strong>{rules.maxConcurrentReservations} cuốn</strong> cùng lúc. Khi có bản sao sẵn sàng, thư viện sẽ giữ riêng tài liệu này tại quầy thủ thư cho bạn trong vòng <strong>{rules.reservationHoldHours} giờ</strong>. Bạn có thể hủy đặt trước bất cứ lúc nào trong trang cá nhân.
+            <strong>Lưu ý:</strong> Mỗi bạn đọc được đặt mượn tối đa <strong>{rules.maxConcurrentReservations} cuốn</strong> cùng lúc. Khi có bản sao sẵn sàng, thư viện sẽ giữ riêng tài liệu này tại quầy thủ thư cho bạn trong vòng <strong>{rules.reservationHoldHours} giờ</strong>. Bạn có thể hủy đặt mượn bất cứ lúc nào trong trang cá nhân.
           </p>
         </div>
       </Modal>

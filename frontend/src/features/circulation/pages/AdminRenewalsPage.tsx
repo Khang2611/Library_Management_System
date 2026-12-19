@@ -35,7 +35,7 @@ export const AdminRenewalsPage: React.FC = () => {
 
   const handleOpenReject = (id: string) => {
     setSelectedId(id)
-    rejectForm.setFieldsValue({ reason: 'Sách đã có bạn đọc khác đăng ký đặt giữ chỗ trước.' })
+    rejectForm.setFieldsValue({ reason: 'Sách đã có bạn đọc khác đăng ký đặt mượn.' })
     setRejectModalOpen(true)
   }
 

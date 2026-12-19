@@ -12,6 +12,7 @@ import type { CurrentUser } from '@/shared/api/types'
 import { useStableCallback } from '@/shared/hooks'
 import { cardStyle, mutedTextStyle, primaryButtonStyle, radiusStyle } from '@/shared/styles/ui'
 import { getErrorMessage, normalizeDateToIso, validateDateOfBirth } from '@/shared/utils/format'
+import { DigitInput } from '@/shared/components/NumericInput'
 
 export const ProfilePage: React.FC = () => {
   const navigate = useNavigate()
@@ -224,7 +225,7 @@ export const ProfilePage: React.FC = () => {
                   },
                 ]}
               >
-                <Input prefix={<PhoneOutlined style={mutedTextStyle} />} style={radiusStyle} />
+                <DigitInput prefix={<PhoneOutlined style={mutedTextStyle} />} placeholder="0912345678" maxLength={11} style={radiusStyle} />
               </Form.Item>
 
               <Form.Item label="Địa chỉ liên hệ" name="address">

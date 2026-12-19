@@ -57,6 +57,7 @@ export const AppLayout: React.FC = () => {
             minHeight: 'calc(100vh - 64px)',
             display: 'flex',
             flexDirection: 'column',
+            minWidth: 0,
           }}
         >
           <Content
@@ -65,6 +66,7 @@ export const AppLayout: React.FC = () => {
               padding: 'var(--sp-6) var(--sp-5)',
               maxWidth: showSidebar ? '100%' : 1240,
               width: '100%',
+              minWidth: 0,
               margin: '0 auto',
               flex: 1,
             }}

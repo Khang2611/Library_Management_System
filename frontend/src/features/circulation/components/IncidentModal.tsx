@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react'
-import { Modal, Form, Input, InputNumber, Select, Alert, Typography } from 'antd'
+import { Modal, Form, Input, Select, Alert, Typography } from 'antd'
+import { NumericInput } from '@/shared/components/NumericInput'
 import type { IncidentReportState } from '../hooks/useIncidentReport'
 import { radiusStyle } from '@/shared/styles/ui'
-import { calculateIncidentCompensation } from '@/features/billing/utils/fineCalculation'
+import { calculateIncidentCompensation } from '@/features/billing'
 
 const { Text } = Typography
 
@@ -138,11 +139,11 @@ export const IncidentModal: React.FC<{ incident: IncidentReportState }> = ({ inc
             </div>
           }
         >
-          <InputNumber
-            min={0}
-            step={5000}
+          <NumericInput
+            formatCurrency
+            suffix="VNĐ"
             style={{ width: '100%', fontSize: 16, fontWeight: 700 }}
-            formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+            placeholder="VD: 150.000"
           />
         </Form.Item>
       </Form>

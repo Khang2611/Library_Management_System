@@ -4,7 +4,7 @@ import { appMessage as message } from '@/shared/utils/appFeedback'
 import { circulationApi } from '../api'
 import type { LoanDetailDto } from '../types'
 import { getErrorMessage } from '@/shared/utils/format'
-import { calculateIncidentCompensation } from '@/features/billing/utils/fineCalculation'
+import { calculateIncidentCompensation } from '@/features/billing'
 
 /** Trạng thái + hành động của modal "Biên bản sự cố tài liệu". */
 export function useIncidentReport(onSuccess?: () => void | Promise<void>) {

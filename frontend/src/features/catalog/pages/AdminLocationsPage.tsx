@@ -6,7 +6,6 @@ import {
   Modal,
   Form,
   Input,
-  InputNumber,
   Switch,
   Tag,
   Badge,
@@ -21,6 +20,7 @@ import {
   Descriptions,
   Alert,
 } from 'antd'
+import { NumericInput } from '@/shared/components/NumericInput'
 import { appMessage as message } from '@/shared/utils/appFeedback'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -502,7 +502,7 @@ export const AdminLocationsPage: React.FC = () => {
               { type: 'number', min: 1, message: 'Tầng phải là số nguyên lớn hơn 0' },
             ]}
           >
-            <InputNumber min={1} style={{ width: '100%' }} placeholder="VD: 1, 2, 3..." />
+            <NumericInput style={{ width: '100%' }} placeholder="VD: 1, 2, 3..." />
           </Form.Item>
 
           <Form.Item
@@ -517,8 +517,7 @@ export const AdminLocationsPage: React.FC = () => {
             ]}
             extra="Để trống nếu kệ không giới hạn sức chứa."
           >
-            <InputNumber
-              min={1}
+            <NumericInput
               style={{ width: '100%' }}
               placeholder="VD: 50 (cuốn sách)"
             />
@@ -586,7 +585,7 @@ export const AdminLocationsPage: React.FC = () => {
                   { type: 'number', min: 1, message: 'Tầng phải lớn hơn 0' },
                 ]}
               >
-                <InputNumber min={1} style={{ width: '100%' }} />
+                <NumericInput style={{ width: '100%' }} />
               </Form.Item>
 
               <Form.Item
@@ -617,7 +616,7 @@ export const AdminLocationsPage: React.FC = () => {
                 ]}
                 extra="Để trống nếu không giới hạn sức chứa."
               >
-                <InputNumber min={1} style={{ width: '100%' }} placeholder="Để trống nếu không giới hạn" />
+                <NumericInput style={{ width: '100%' }} placeholder="Để trống nếu không giới hạn" />
               </Form.Item>
 
               <Form.Item

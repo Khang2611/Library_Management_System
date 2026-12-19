@@ -46,10 +46,10 @@ export const AdminReservationsPage: React.FC = () => {
     try {
       setActionLoadingId(id)
       await circulationApi.cancelReservation(id)
-      message.success('Đã hủy lượt đặt trước thành công.')
+      message.success('Đã hủy lượt đặt mượn thành công.')
       await reload()
     } catch (err: unknown) {
-      message.error(getErrorMessage(err, 'Không thể hủy lượt đặt trước'))
+      message.error(getErrorMessage(err, 'Không thể hủy lượt đặt mượn'))
     } finally {
       setActionLoadingId(null)
     }
@@ -57,7 +57,7 @@ export const AdminReservationsPage: React.FC = () => {
 
   const columns: ColumnsType<ReservationDto> = [
     {
-      title: 'Tài liệu đặt trước',
+      title: 'Tài liệu đặt mượn',
       key: 'book',
       render: (_, r) => (
         <BookTitleCell
@@ -144,8 +144,8 @@ export const AdminReservationsPage: React.FC = () => {
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="Hủy lượt giữ chỗ"
-                description="Bạn có chắc chắn muốn hủy lượt giữ chỗ này?"
+                title="Hủy lượt đặt mượn"
+                description="Bạn có chắc chắn muốn hủy lượt đặt mượn này?"
                 onConfirm={() => handleCancel(r.id)}
                 okText="Đồng ý hủy"
                 cancelText="Đóng"
@@ -186,8 +186,8 @@ export const AdminReservationsPage: React.FC = () => {
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title="Hủy lượt đặt trước"
-                description="Bạn có chắc chắn muốn hủy lượt đặt trước này?"
+                title="Hủy lượt đặt mượn"
+                description="Bạn có chắc chắn muốn hủy lượt đặt mượn này?"
                 onConfirm={() => handleCancel(r.id)}
                 okText="Đồng ý hủy"
                 cancelText="Đóng"
@@ -215,11 +215,11 @@ export const AdminReservationsPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title="Danh Sách Đặt Giữ Chỗ Toàn Viện"
+        title="Danh Sách Đặt Mượn Toàn Viện"
         subtitle="Theo dõi các lượt đặt sách của bạn đọc và phân bổ tài liệu về quầy giữ chỗ"
         breadcrumbs={[
           { title: 'Quản trị', href: '/admin/dashboard' },
-          { title: 'Danh sách đặt trước' },
+          { title: 'Danh sách đặt mượn' },
         ]}
       />
 

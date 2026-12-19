@@ -10,6 +10,7 @@ import {
   HomeOutlined,
   LockOutlined,
   DashboardOutlined,
+  ExclamationCircleOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/identity'
@@ -194,6 +195,15 @@ export const Header: React.FC = () => {
                     style={{ textAlign: 'left', color: '#FBF7EC', height: 42, fontSize: 15 }}
                   >
                     Mượn & đặt mượn
+                  </Button>
+                  <Button
+                    type="text"
+                    block
+                    icon={<ExclamationCircleOutlined style={{ color: '#B08D3C' }} />}
+                    onClick={() => handleMobileNav('/my-incident-reports')}
+                    style={{ textAlign: 'left', color: '#FBF7EC', height: 42, fontSize: 15 }}
+                  >
+                    Báo cáo sự cố
                   </Button>
                   <Button
                     type="text"
