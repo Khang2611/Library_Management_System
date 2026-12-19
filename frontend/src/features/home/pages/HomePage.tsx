@@ -65,7 +65,7 @@ export const HomePage: React.FC = () => {
 
       <StatusStrip loans={loanSummary} reservations={resSummary} fines={fineSummary} />
 
-      {/* Banner cảnh báo khi bạn đọc bị hạn chế chức năng mượn/đặt trước sách */}
+      {/* Banner cảnh báo khi bạn đọc bị hạn chế chức năng mượn/đặt mượn sách */}
       {user?.role === 'Reader' && (
         <div style={{ padding: '0 var(--sp-4)' }}>
           <CirculationRestrictionBanner />

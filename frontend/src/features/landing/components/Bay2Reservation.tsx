@@ -13,7 +13,7 @@ export const Bay2Reservation: React.FC = () => {
       gold: '#B08D3C',
       icon: <SearchOutlined style={{ fontSize: 24, color: '#B08D3C' }} />,
       badge: 'DDC 000 — 999',
-      desc: 'Tìm kiếm tài liệu học thuật theo tên sách, tác giả hoặc từ khóa. Nếu tất cả bản sao tại chỗ đang được lưu hành, bấm nút "Đặt trước".',
+      desc: 'Tìm kiếm tài liệu học thuật theo tên sách, tác giả hoặc từ khóa. Nếu tất cả bản sao tại chỗ đang được lưu hành, bấm nút "Đặt mượn".',
       detail: 'Không giới hạn số lượt tra cứu trực tuyến',
     },
     {
@@ -47,7 +47,7 @@ export const Bay2Reservation: React.FC = () => {
       <div className="bay-header-wrap">
         <div className="bay-ddc-code">100 — 299</div>
         <h2 id="bay-2-heading" className="bay-title">
-          Quy Trình Đặt Trước
+          Quy Trình Đặt Mượn
         </h2>
         <p className="bay-desc">
           3 bước đơn giản để giữ riêng tài liệu quý ngay cả khi toàn bộ bản sao tại chỗ đang được mượn đọc.
@@ -55,7 +55,7 @@ export const Bay2Reservation: React.FC = () => {
       </div>
 
       <div className="bay-shelf-stage">
-        <div className="shelf-books-row" role="region" aria-label="3 bước đặt trước">
+        <div className="shelf-books-row" role="region" aria-label="3 bước đặt mượn">
           {/* Decorative books on left */}
           <div className="shelf-filler-left">
             <ShelfBookCluster count={5} />

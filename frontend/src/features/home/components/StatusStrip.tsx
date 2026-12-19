@@ -83,7 +83,7 @@ export const StatusStrip: React.FC<StatusStripProps> = ({ loans, reservations, f
           />
         )}
         <Tile
-          label="Đặt trước"
+          label="Đặt mượn"
           value={reservations.total}
           sub={reservations.ready > 0 ? `${reservations.ready} cuốn sẵn sàng nhận` : 'cuốn đang chờ'}
           to="/my-loans"

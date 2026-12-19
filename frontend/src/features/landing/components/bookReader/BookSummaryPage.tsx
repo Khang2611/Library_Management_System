@@ -149,7 +149,7 @@ export const BookSummaryPage: React.FC<BookSummaryPageProps> = ({ book, onNaviga
               padding: '2px 8px',
             }}
           >
-            {!hasCopies ? 'Chưa nhập bản sao' : isAvailable ? 'Mượn được ngay' : 'Hỗ trợ đặt trước'}
+            {!hasCopies ? 'Chưa nhập bản sao' : isAvailable ? 'Mượn được ngay' : 'Hỗ trợ đặt mượn'}
           </Tag>
         </div>
       </div>

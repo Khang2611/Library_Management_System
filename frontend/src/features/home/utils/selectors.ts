@@ -51,7 +51,7 @@ export const summarizeLoans = (active: LoanDetailDto[]): LoanSummary => {
   return { active: active.length, overdue, dueSoon, estimatedFine }
 }
 
-// ---------------- Tiền phạt / đặt trước ----------------
+// ---------------- Tiền phạt / đặt mượn ----------------
 export const summarizeFines = (fines: FineDto[]) => {
   const unpaid = fines.filter((f) => f.status === 'Unpaid')
   return {

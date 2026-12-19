@@ -8,7 +8,7 @@ interface ShelfRulerNavProps {
 
 const BAYS = [
   { label: 'Tra cứu', index: 0 },
-  { label: 'Đặt trước', index: 1 },
+  { label: 'Đặt mượn', index: 1 },
   { label: 'Mượn & Gia hạn', index: 2 },
   { label: 'Biểu phí & Phạt', index: 3 },
   { label: 'Quầy thủ thư', index: 4 },
