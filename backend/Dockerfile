@@ -7,6 +7,7 @@ COPY LibrarySystem.slnx ./
 COPY src/Library.Web/Library.Web.csproj                             src/Library.Web/
 COPY src/Library.Modules.Core/Library.Modules.Core.csproj           src/Library.Modules.Core/
 COPY src/Library.Modules.AI/Library.Modules.AI.csproj               src/Library.Modules.AI/
+COPY tests/Library.UnitTests/Library.UnitTests.csproj               tests/Library.UnitTests/
 
 # Restore tat ca projects qua solution
 RUN dotnet restore LibrarySystem.slnx
