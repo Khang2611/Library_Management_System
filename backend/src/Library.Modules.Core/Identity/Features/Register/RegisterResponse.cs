@@ -8,4 +8,3 @@ public record RegisterResponse(
     bool EmailSent = true,
     string? EmailError = null
 );
-

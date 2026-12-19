@@ -12,7 +12,6 @@ public static class RegistrationTokenHelper
         var expiresAtUtc = DateTime.UtcNow.Add(expiry ?? TimeSpan.FromHours(2)).Ticks;
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var payload = $"{accountId}|{normalizedEmail}|{expiresAtUtc}|{Purpose}";
-
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secretKey));
         var signature = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload)));
         var raw = $"{payload}|{signature}";
@@ -38,7 +37,6 @@ public static class RegistrationTokenHelper
                 return false;
 
             email = parts[1];
-
             if (!long.TryParse(parts[2], out var expiresAtTicks))
                 return false;
 
@@ -70,4 +68,3 @@ public static class RegistrationTokenHelper
         }
     }
 }
-

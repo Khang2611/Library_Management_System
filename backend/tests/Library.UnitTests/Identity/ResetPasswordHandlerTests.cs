@@ -18,7 +18,7 @@ public class ResetPasswordHandlerTests
         // Arrange
         using var db = TestDbContextFactory.CreateIdentityDbContext();
         var handler = new ResetPasswordHandler(db, new ResetPasswordValidator());
-        var request = new ResetPasswordRequest("nonexistent@domain.com", "123456", "NewPassword123!", "NewPassword123!");
+        var request = new ResetPasswordRequest("nonexistent@domain.com", "123456", "NewPassword123!");
 
         // Act
         var result = await handler.Handle(request, CancellationToken.None);
@@ -55,7 +55,7 @@ public class ResetPasswordHandlerTests
         await db.SaveChangesAsync();
 
         var handler = new ResetPasswordHandler(db, new ResetPasswordValidator());
-        var request = new ResetPasswordRequest("reader_otp@library.vn", "123456", "NewPassword123!", "NewPassword123!");
+        var request = new ResetPasswordRequest("reader_otp@library.vn", "123456", "NewPassword123!");
 
         // Act
         var result = await handler.Handle(request, CancellationToken.None);
@@ -101,14 +101,14 @@ public class ResetPasswordHandlerTests
         await db.SaveChangesAsync();
 
         var handler = new ResetPasswordHandler(db, new ResetPasswordValidator());
-        var request = new ResetPasswordRequest("valid_otp@library.vn", "654321", "BrandNewPassword123!", "BrandNewPassword123!");
+        var request = new ResetPasswordRequest("valid_otp@library.vn", "654321", "BrandNewPassword123!");
 
         // Act
         var result = await handler.Handle(request, CancellationToken.None);
 
         // Assert
         result.Success.Should().BeTrue();
-        result.Data.Should().BeTrue();
+        result.Data.Should().Contain("Đặt lại mật khẩu thành công");
 
         // Kiểm tra token đã được đánh dấu used
         validToken.UsedAt.Should().NotBeNull();

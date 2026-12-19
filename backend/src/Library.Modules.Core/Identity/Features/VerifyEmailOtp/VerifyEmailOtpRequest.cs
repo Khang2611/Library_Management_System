@@ -3,7 +3,7 @@ using MediatR;
 
 namespace Library.Modules.Core.Identity.Features.VerifyEmailOtp;
 
-public sealed record VerifyEmailOtpRequest(
+public record VerifyEmailOtpRequest(
     string Email,
     string Otp
 ) : IRequest<ApiResponse<VerifyEmailOtpResponse>>;

@@ -2,8 +2,8 @@ using System.Security.Cryptography;
 using System.Text;
 using FluentValidation;
 using Library.Modules.Core.Identity.Data;
-using Library.Modules.Core.Shared.Services;
 using Library.Modules.Core.Shared;
+using Library.Modules.Core.Shared.Services;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -16,14 +16,14 @@ public sealed class RegisterHandler : IRequestHandler<RegisterRequest, ApiRespon
     private readonly IdentityDbContext _db;
     private readonly IValidator<RegisterRequest> _validator;
     private readonly IEmailService _emailService;
-    private readonly IConfiguration _cfg;
+    private readonly IConfiguration? _cfg;
     private readonly ILogger<RegisterHandler>? _logger;
 
     public RegisterHandler(
         IdentityDbContext db,
         IValidator<RegisterRequest> validator,
         IEmailService emailService,
-        IConfiguration cfg,
+        IConfiguration? cfg = null,
         ILogger<RegisterHandler>? logger = null)
     {
         _db = db;
@@ -35,6 +35,7 @@ public sealed class RegisterHandler : IRequestHandler<RegisterRequest, ApiRespon
 
     public async Task<ApiResponse<RegisterResponse>> Handle(RegisterRequest request, CancellationToken ct)
     {
+        // ── Validate input ────────────────────────────────────────────────────
         var validation = await _validator.ValidateAsync(request, ct);
         if (!validation.IsValid)
             return ApiResponse<RegisterResponse>.Fail(
@@ -42,53 +43,60 @@ public sealed class RegisterHandler : IRequestHandler<RegisterRequest, ApiRespon
 
         var normalizedUsername = request.Username.Trim().ToLowerInvariant();
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
-        var phone = request.PhoneNumber?.Trim();
+        var secretKey = _cfg?["JwtSettings:SecretKey"] ?? "LibrarySystem_SuperSecretKey_ChangeInProduction_MinLength32!";
 
-        var secretKey = _cfg["JwtSettings:SecretKey"]
-            ?? _cfg["JWT_SECRET_KEY"]
-            ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-            ?? "Libri_Default_Secret_Key_For_Session_Token_Verification_2026_AtLeast32Chars!";
-
+        // ── Kiểm tra quyền sở hữu phiên đăng ký (nếu có gửi token) ────────────
         Account? sessionAccount = null;
         if (!string.IsNullOrWhiteSpace(request.RegistrationToken))
         {
-            if (RegistrationTokenHelper.TryValidateToken(request.RegistrationToken, secretKey, out var tokenId, out _))
+            if (!RegistrationTokenHelper.TryValidateToken(request.RegistrationToken, secretKey, out var tokenId, out _))
             {
-                sessionAccount = await _db.Accounts.FirstOrDefaultAsync(a => a.Id == tokenId, ct);
+                return ApiResponse<RegisterResponse>.Fail("Phiên đăng ký không hợp lệ hoặc đã hết hạn.");
             }
+
+            sessionAccount = await _db.Accounts.FirstOrDefaultAsync(a => a.Id == tokenId, ct);
             if (sessionAccount == null || sessionAccount.Status != AccountStatus.Inactive)
             {
-                sessionAccount = null;
+                return ApiResponse<RegisterResponse>.Fail("Phiên đăng ký không tồn tại hoặc tài khoản đã được kích hoạt.");
             }
         }
 
-        // Chặn trùng lặp với các tài khoản Active
+        // ── 1. Bảo vệ tài khoản Active khỏi đăng ký trùng ─────────────────────
         if (await _db.Accounts.AnyAsync(a => a.Username == normalizedUsername && a.Status == AccountStatus.Active && (sessionAccount == null || a.Id != sessionAccount.Id), ct))
-            return ApiResponse<RegisterResponse>.Fail("Tên đăng nhập đã được sử dụng.");
+            return ApiResponse<RegisterResponse>.Fail("Tên đăng nhập đã tồn tại.");
 
         if (await _db.Accounts.AnyAsync(a => a.Email == normalizedEmail && a.Status == AccountStatus.Active && (sessionAccount == null || a.Id != sessionAccount.Id), ct))
             return ApiResponse<RegisterResponse>.Fail("Email đã được sử dụng.");
 
-        if (!string.IsNullOrEmpty(phone))
+        if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
         {
+            var phone = request.PhoneNumber.Trim();
             if (await _db.Accounts.AnyAsync(a => a.PhoneNumber == phone && a.Status == AccountStatus.Active && (sessionAccount == null || a.Id != sessionAccount.Id), ct))
                 return ApiResponse<RegisterResponse>.Fail("Số điện thoại đã được sử dụng.");
         }
 
-        // Kiểm tra tài khoản Inactive chưa hoàn tất xác thực
+        // ── 2. Chống chiếm quyền tài khoản Inactive của người khác ─────────────
         if (sessionAccount == null)
         {
-            var pendingInactive = await _db.Accounts
-                .FirstOrDefaultAsync(a => (a.Username == normalizedUsername || a.Email == normalizedEmail) && a.Status == AccountStatus.Inactive, ct);
-            if (pendingInactive != null)
-            {
-                sessionAccount = pendingInactive;
-            }
-        }
+            // Đăng ký mới không mang session token hợp lệ:
+            // Không được phép chiếm username hoặc email đã tồn tại ở bất kỳ tài khoản Inactive nào
+            if (await _db.Accounts.AnyAsync(a => a.Username == normalizedUsername, ct))
+                return ApiResponse<RegisterResponse>.Fail("Tên đăng nhập đã tồn tại.");
 
-        // Rate limit: 60s
-        if (sessionAccount != null)
+            if (await _db.Accounts.AnyAsync(a => a.Email == normalizedEmail, ct))
+                return ApiResponse<RegisterResponse>.Fail("Email đã được sử dụng. Nếu bạn đã có tài khoản nhưng chưa kích hoạt, vui lòng chuyển sang trang Đăng nhập để kích hoạt tài khoản.");
+        }
+        else
         {
+            // Cập nhật thông tin trong phiên đăng ký hiện có của chính mình:
+            // Kiểm tra xem username/email mới có trùng với tài khoản khác không
+            if (await _db.Accounts.AnyAsync(a => a.Username == normalizedUsername && a.Id != sessionAccount.Id, ct))
+                return ApiResponse<RegisterResponse>.Fail("Tên đăng nhập đã tồn tại.");
+
+            if (await _db.Accounts.AnyAsync(a => a.Email == normalizedEmail && a.Id != sessionAccount.Id, ct))
+                return ApiResponse<RegisterResponse>.Fail("Email đã được sử dụng.");
+
+            // Kiểm tra giới hạn tần suất gửi lại OTP (cooldown 60 giây)
             var lastOtp = await _db.EmailVerificationOtps
                 .Where(o => o.AccountId == sessionAccount.Id)
                 .OrderByDescending(o => o.CreatedAt)
@@ -101,7 +109,7 @@ public sealed class RegisterHandler : IRequestHandler<RegisterRequest, ApiRespon
             }
         }
 
-        // Khởi tạo hoặc cập nhật tài khoản Inactive
+        // ── 3. Khởi tạo hoặc cập nhật tài khoản Inactive ───────────────────────
         Account account;
         if (sessionAccount != null)
         {
@@ -123,15 +131,16 @@ public sealed class RegisterHandler : IRequestHandler<RegisterRequest, ApiRespon
                 Email = normalizedEmail,
                 PhoneNumber = request.PhoneNumber?.Trim(),
                 Role = AccountRole.Reader,
-                Status = AccountStatus.Inactive,
+                Status = AccountStatus.Inactive, // Chưa xác thực email
                 CreatedAt = DateTime.UtcNow
             };
+
             _db.Accounts.Add(account);
         }
 
         await _db.SaveChangesAsync(ct);
 
-        // Vô hiệu hóa OTP cũ
+        // ── 4. Vô hiệu hóa các mã OTP cũ chưa sử dụng ─────────────────────────
         var pendingOtps = await _db.EmailVerificationOtps
             .Where(o => o.AccountId == account.Id && o.UsedAt == null)
             .ToListAsync(ct);
@@ -141,7 +150,7 @@ public sealed class RegisterHandler : IRequestHandler<RegisterRequest, ApiRespon
             oldOtp.UsedAt = DateTime.UtcNow;
         }
 
-        // Sinh mã OTP 6 số
+        // ── 5. Sinh mã OTP ngẫu nhiên 6 chữ số an toàn và băm SHA-256 ────────
         var otpCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString("D6");
         var otpHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(otpCode))).ToLowerInvariant();
 
@@ -151,20 +160,23 @@ public sealed class RegisterHandler : IRequestHandler<RegisterRequest, ApiRespon
             Email = account.Email,
             OtpHash = otpHash,
             CreatedAt = DateTime.UtcNow,
-            ExpiresAt = DateTime.UtcNow.AddMinutes(3),
+            ExpiresAt = DateTime.UtcNow.AddMinutes(3), // Hiệu lực 3 phút
             FailedAttempts = 0
         };
 
         _db.EmailVerificationOtps.Add(otpEntity);
         await _db.SaveChangesAsync(ct);
 
+        // ── 6. Sinh session token cho phiên đăng ký ───────────────────────────
         var sessionToken = RegistrationTokenHelper.GenerateToken(account.Id, account.Email, secretKey);
 
-        // Gửi email OTP
+        // ── 7. Gửi email chứa mã OTP xác thực (Không log mã OTP ra logger) ────
         var emailResult = await _emailService.SendRegistrationOtpEmailAsync(account.Email, otpCode, account.FullName, ct);
+
         if (emailResult != null && !emailResult.Success)
         {
-            _logger?.LogWarning("Account {AccountId} OTP email dispatch failed: {Error}", account.Id, emailResult.ErrorMessage);
+            _logger?.LogWarning("Account {AccountId} registered as Inactive, but OTP email dispatch failed: {Error}", account.Id, emailResult.ErrorMessage);
+
             return ApiResponse<RegisterResponse>.Ok(new RegisterResponse(
                 AccountId: account.Id,
                 Email: account.Email,

@@ -3,5 +3,4 @@ using MediatR;
 
 namespace Library.Modules.Core.Identity.Features.ForgotPassword;
 
-public record ForgotPasswordRequest(string Email) : IRequest<ApiResponse<bool>>;
-
+public record ForgotPasswordRequest(string Email) : IRequest<ApiResponse<string>>;

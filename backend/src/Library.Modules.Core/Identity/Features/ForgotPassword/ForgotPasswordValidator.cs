@@ -7,8 +7,9 @@ public sealed class ForgotPasswordValidator : AbstractValidator<ForgotPasswordRe
     public ForgotPasswordValidator()
     {
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("Email không được để trống.")
-            .EmailAddress().WithMessage("Email không đúng định dạng.");
+            .NotEmpty().WithMessage("Vui lòng nhập địa chỉ email.")
+            .EmailAddress().WithMessage("Địa chỉ email không đúng định dạng.")
+            .MaximumLength(150).WithMessage("Email không được vượt quá 150 ký tự.");
     }
 }
 

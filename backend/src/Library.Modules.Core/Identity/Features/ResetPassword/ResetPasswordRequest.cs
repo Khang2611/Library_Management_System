@@ -6,7 +6,5 @@ namespace Library.Modules.Core.Identity.Features.ResetPassword;
 public record ResetPasswordRequest(
     string Email,
     string TokenOrOtp,
-    string NewPassword,
-    string ConfirmPassword
-) : IRequest<ApiResponse<bool>>;
-
+    string NewPassword
+) : IRequest<ApiResponse<string>>;

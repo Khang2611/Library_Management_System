@@ -15,7 +15,7 @@ public static class ManageUsersEndpoint
     {
         var group = app.MapGroup("/api/identity/users").WithTags("Identity Admin");
 
-        group.MapGet("/", async (IMediator mediator, string? keyword, int? role, int page = 1, int pageSize = 10, CancellationToken ct = default) =>
+        group.MapGet("/", async (IMediator mediator, string? keyword, AccountRole? role, int page = 1, int pageSize = 10, CancellationToken ct = default) =>
             Results.Ok(await mediator.Send(new GetUsersRequest(keyword, role, page, pageSize), ct)))
             .WithSummary("Get list of users (Staff & Admin)")
             .RequireAuthorization("StaffOnly");

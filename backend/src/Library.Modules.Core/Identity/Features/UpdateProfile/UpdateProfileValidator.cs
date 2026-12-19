@@ -15,7 +15,7 @@ public sealed class UpdateProfileValidator : AbstractValidator<UpdateProfileRequ
 
         RuleFor(x => x.PhoneNumber)
             .MaximumLength(20).WithMessage("Số điện thoại tối đa 20 ký tự.")
-            .Matches(@"^[\d\+\-\s]*$").WithMessage("Số điện thoại không hợp lệ.")
+            .Matches(@"^(?:0|84|\+84)[35789]\d{8}$").WithMessage("Số điện thoại không hợp lệ (VD: 0912345678 hoặc +84912345678).")
             .When(x => !string.IsNullOrEmpty(x.PhoneNumber));
 
         RuleFor(x => x.Address)
@@ -23,8 +23,8 @@ public sealed class UpdateProfileValidator : AbstractValidator<UpdateProfileRequ
             .When(x => !string.IsNullOrEmpty(x.Address));
 
         RuleFor(x => x.DateOfBirth)
-            .LessThan(DateOnly.FromDateTime(DateTime.Today))
-            .WithMessage("Ngày sinh phải trước ngày hiện tại.")
+            .LessThanOrEqualTo(DateOnly.FromDateTime(DateTime.Today))
+            .WithMessage("Ngày sinh không được lớn hơn ngày hiện tại.")
             .When(x => x.DateOfBirth.HasValue);
     }
 }

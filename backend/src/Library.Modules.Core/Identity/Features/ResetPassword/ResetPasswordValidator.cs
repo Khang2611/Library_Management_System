@@ -7,22 +7,16 @@ public sealed class ResetPasswordValidator : AbstractValidator<ResetPasswordRequ
     public ResetPasswordValidator()
     {
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("Email không được để trống.")
-            .EmailAddress().WithMessage("Email không đúng định dạng.");
+            .NotEmpty().WithMessage("Vui lòng nhập địa chỉ email.")
+            .EmailAddress().WithMessage("Địa chỉ email không đúng định dạng.");
 
         RuleFor(x => x.TokenOrOtp)
-            .NotEmpty().WithMessage("Mã xác thực hoặc mã bảo mật không được để trống.");
+            .NotEmpty().WithMessage("Vui lòng nhập mã Token hoặc mã OTP xác thực.");
 
         RuleFor(x => x.NewPassword)
-            .NotEmpty().WithMessage("Mật khẩu mới không được để trống.")
-            .MinimumLength(8).WithMessage("Mật khẩu mới phải có ít nhất 8 ký tự.")
-            .Matches(@"[A-Z]").WithMessage("Mật khẩu phải chứa ít nhất một chữ in hoa.")
-            .Matches(@"[a-z]").WithMessage("Mật khẩu phải chứa ít nhất một chữ in thường.")
-            .Matches(@"[0-9]").WithMessage("Mật khẩu phải chứa ít nhất một chữ số.")
-            .Matches(@"[\W_]").WithMessage("Mật khẩu phải chứa ít nhất một ký tự đặc biệt.");
-
-        RuleFor(x => x.ConfirmPassword)
-            .Equal(x => x.NewPassword).WithMessage("Mật khẩu xác nhận không khớp.");
+            .NotEmpty().WithMessage("Vui lòng nhập mật khẩu mới.")
+            .MinimumLength(6).WithMessage("Mật khẩu mới phải có tối thiểu 6 ký tự.")
+            .MaximumLength(100).WithMessage("Mật khẩu tối đa 100 ký tự.");
     }
 }
 

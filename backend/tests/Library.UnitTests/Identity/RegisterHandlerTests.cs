@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Library.Modules.Core.Identity.Data;
 using Library.Modules.Core.Identity.Features.Register;
-using Library.Modules.Core.Notifications.Services;
+using Library.Modules.Core.Shared.Services;
 using Library.UnitTests.TestHelpers;
 using Microsoft.Extensions.Configuration;
 using NSubstitute;

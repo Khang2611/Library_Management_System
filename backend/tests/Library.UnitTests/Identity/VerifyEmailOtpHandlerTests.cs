@@ -6,7 +6,7 @@ using Library.Modules.Core.Identity.Features.Login;
 using Library.Modules.Core.Identity.Features.ResendEmailOtp;
 using Library.Modules.Core.Identity.Features.VerifyEmailOtp;
 using Library.Modules.Core.Identity.Services;
-using Library.Modules.Core.Notifications.Services;
+using Library.Modules.Core.Shared.Services;
 using Library.UnitTests.TestHelpers;
 using Microsoft.Extensions.Configuration;
 using NSubstitute;
