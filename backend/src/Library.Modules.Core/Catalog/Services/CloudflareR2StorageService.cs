@@ -20,6 +20,7 @@ public sealed class CloudflareR2StorageService : IStorageService
     };
 
     private const long MaxFileSize = 5 * 1024 * 1024; // 5 MB
+    private const int MaxEvidenceFiles = 3;
 
     public CloudflareR2StorageService(
         IConfiguration config,
@@ -32,6 +33,39 @@ public sealed class CloudflareR2StorageService : IStorageService
     }
 
     public async Task<string> UploadBookCoverAsync(IFormFile file, CancellationToken ct = default)
+    {
+        ValidateImageFile(file);
+        return await UploadSingleImageAsync(file, "covers", "book", ct);
+    }
+
+    public async Task<List<string>> UploadIncidentEvidenceAsync(IReadOnlyList<IFormFile> files, CancellationToken ct = default)
+    {
+        if (files == null || files.Count == 0)
+        {
+            throw new ArgumentException("Vui lòng chọn ít nhất 1 ảnh minh chứng.");
+        }
+
+        if (files.Count > MaxEvidenceFiles)
+        {
+            throw new ArgumentException($"Chỉ được tải lên tối đa {MaxEvidenceFiles} ảnh minh chứng.");
+        }
+
+        foreach (var file in files)
+        {
+            ValidateImageFile(file);
+        }
+
+        var urls = new List<string>(files.Count);
+        foreach (var file in files)
+        {
+            var url = await UploadSingleImageAsync(file, "incident-evidence", "evidence", ct);
+            urls.Add(url);
+        }
+
+        return urls;
+    }
+
+    private static void ValidateImageFile(IFormFile file)
     {
         if (file == null || file.Length == 0)
         {
@@ -48,7 +82,11 @@ public sealed class CloudflareR2StorageService : IStorageService
         {
             throw new ArgumentException("Chỉ chấp nhận các định dạng ảnh: .jpg, .jpeg, .png, .webp.");
         }
+    }
 
+    private async Task<string> UploadSingleImageAsync(IFormFile file, string folder, string prefix, CancellationToken ct)
+    {
+        var ext = Path.GetExtension(file.FileName);
         var accountId = _config["CloudflareR2:AccountId"]?.Trim();
         var accessKey = _config["CloudflareR2:AccessKeyId"]?.Trim();
         var secretKey = _config["CloudflareR2:SecretAccessKey"]?.Trim();
@@ -66,17 +104,19 @@ public sealed class CloudflareR2StorageService : IStorageService
             !string.IsNullOrWhiteSpace(secretKey) &&
             !string.IsNullOrWhiteSpace(bucketName))
         {
-            return await UploadToR2Async(file, ext, accountId, accessKey, secretKey, bucketName, publicUrl, ct);
+            return await UploadToR2Async(file, ext, folder, prefix, accountId, accessKey, secretKey, bucketName, publicUrl, ct);
         }
 
-        // Fallback: Nếu chưa điền thông tin R2 -> Lưu tạm cục bộ vào wwwroot/book_covers
-        _logger.LogWarning("[CloudflareR2] Chưa cấu hình đầy đủ R2 credentials trong .env. Lưu ảnh cục bộ tại wwwroot/book_covers.");
-        return await UploadLocallyAsync(file, ext, ct);
+        // Fallback: Nếu chưa điền thông tin R2 -> Lưu tạm cục bộ vào wwwroot
+        _logger.LogWarning("[CloudflareR2] Chưa cấu hình đầy đủ R2 credentials trong .env. Lưu ảnh cục bộ tại wwwroot/{Folder}.", folder);
+        return await UploadLocallyAsync(file, ext, folder, prefix, ct);
     }
 
     private async Task<string> UploadToR2Async(
         IFormFile file,
         string ext,
+        string folder,
+        string prefix,
         string accountId,
         string accessKey,
         string secretKey,
@@ -93,7 +133,7 @@ public sealed class CloudflareR2StorageService : IStorageService
         var credentials = new BasicAWSCredentials(accessKey, secretKey);
         using var client = new AmazonS3Client(credentials, s3Config);
 
-        var objectKey = $"covers/book_{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
+        var objectKey = $"{folder}/{prefix}_{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
 
         using var stream = file.OpenReadStream();
         var putRequest = new PutObjectRequest
@@ -113,24 +153,25 @@ public sealed class CloudflareR2StorageService : IStorageService
         return $"{baseUrl}/{objectKey}";
     }
 
-    private async Task<string> UploadLocallyAsync(IFormFile file, string ext, CancellationToken ct)
+    private async Task<string> UploadLocallyAsync(IFormFile file, string ext, string folder, string prefix, CancellationToken ct)
     {
         var webRoot = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-        var coversDir = Path.Combine(webRoot, "book_covers");
+        var localFolder = folder == "covers" ? "book_covers" : folder;
+        var targetDir = Path.Combine(webRoot, localFolder);
 
-        if (!Directory.Exists(coversDir))
+        if (!Directory.Exists(targetDir))
         {
-            Directory.CreateDirectory(coversDir);
+            Directory.CreateDirectory(targetDir);
         }
 
-        var fileName = $"book_upload_{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
-        var fullPath = Path.Combine(coversDir, fileName);
+        var fileName = $"{prefix}_upload_{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
+        var fullPath = Path.Combine(targetDir, fileName);
 
         using (var stream = new FileStream(fullPath, FileMode.Create))
         {
             await file.CopyToAsync(stream, ct);
         }
 
-        return $"/book_covers/{fileName}";
+        return $"/{localFolder}/{fileName}";
     }
 }

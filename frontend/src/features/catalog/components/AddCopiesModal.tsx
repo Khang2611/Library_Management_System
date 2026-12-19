@@ -1,5 +1,5 @@
 import React from 'react'
-import { Modal, Form, InputNumber, Select, Alert, Button } from 'antd'
+import { Modal, Form, Select, Alert, Button, InputNumber } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import type { AddCopiesState } from '../hooks/useAddCopies'
 import { modalTitleStyle, primaryButtonStyle, radiusStyle } from '@/shared/styles/ui'
@@ -90,7 +90,7 @@ export const AddCopiesModal: React.FC<{ addCopies: AddCopiesState }> = ({ addCop
           name="quantity"
           rules={[{ required: true, message: 'Vui lòng nhập số lượng' }]}
         >
-          <InputNumber min={1} max={50} style={{ width: '100%' }} />
+          <InputNumber min={1} style={{ width: '100%' }} placeholder="VD: 5" />
         </Form.Item>
 
         <Form.Item

@@ -443,6 +443,7 @@ Library.Modules.Core.Catalog.Features.ManageAuthors.ManageAuthorsEndpoint.Map(ap
 Library.Modules.Core.Catalog.Features.ManageCategories.ManageCategoriesEndpoint.Map(app);
 Library.Modules.Core.Catalog.Features.ManageLocations.ManageLocationsEndpoint.Map(app);
 Library.Modules.Core.Catalog.Features.UploadBookCover.UploadBookCoverEndpoint.Map(app);
+Library.Modules.Core.Catalog.Features.UploadIncidentEvidence.UploadIncidentEvidenceEndpoint.Map(app);
 
 // ── Circulation ───────────────────────────────────────────────────────────────
 BorrowBookEndpoint.Map(app);

@@ -202,7 +202,7 @@ export const BookDetailPage: React.FC = () => {
           </Card>
         </Col>
 
-        {/* Cột phải: Bìa sách, Khối đặt trước & Tình trạng lưu thông */}
+        {/* Cột phải: Bìa sách, Khối đặt mượn & Tình trạng lưu thông */}
         <Col xs={24} lg={9}>
           {coverSrc && (
             <Card
@@ -254,16 +254,16 @@ export const BookDetailPage: React.FC = () => {
             </h3>
             <p style={{ fontSize: 13, color: 'var(--muted-foreground)', lineHeight: 1.6, marginBottom: 'var(--sp-4)' }}>
               {book.status === 'Inactive'
-                ? 'Tài liệu này hiện đang ngừng lưu hành tại thư viện nên tạm thời không nhận đặt trước.'
+                ? 'Tài liệu này hiện đang ngừng lưu hành tại thư viện nên tạm thời không nhận đặt mượn.'
                 : book.totalCopies === 0
                   ? 'Tài liệu hiện chưa có bản sao vật lý trong kho.'
                   : book.availableCopies > 0
-                    ? `Hiện có ${book.availableCopies} cuốn sách sẵn sàng phục vụ tại quầy. Bạn có thể đến nhận trực tiếp hoặc bấm nút đặt trước bên dưới.`
-                    : 'Hiện tất cả các bản sao đang được lưu thông. Bạn có thể đặt trước để thư viện giữ sách ngay khi được độc giả khác hoàn trả.'}
+                    ? `Hiện có ${book.availableCopies} cuốn sách sẵn sàng phục vụ tại quầy. Bạn có thể đến nhận trực tiếp hoặc bấm nút đặt mượn bên dưới.`
+                    : 'Hiện tất cả các bản sao đang được lưu thông. Bạn có thể đặt mượn để thư viện giữ sách ngay khi được độc giả khác hoàn trả.'}
             </p>
 
             <div style={{ textAlign: 'center', padding: 'var(--sp-2) 0' }}>
-              {/* Banner cảnh báo hạn chế lưu thông — hiện ngay trên nút Đặt trước */}
+              {/* Banner cảnh báo hạn chế lưu thông — hiện ngay trên nút Đặt mượn */}
               {user?.role === 'Reader' && (
                 <div style={{ textAlign: 'left', marginBottom: 'var(--sp-3)' }}>
                   <CirculationRestrictionBanner />

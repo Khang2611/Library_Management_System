@@ -26,6 +26,7 @@ public sealed class SearchBookHandler : IRequestHandler<SearchBookRequest, ApiRe
                 string.Join("; ", validation.Errors.Select(e => e.ErrorMessage)));
 
         // ── Build base query (public sees Active only; staff can filter/include Inactive) ──
+        var isPostgres = _db.Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL";
         IQueryable<Book> query = _db.Books.AsNoTracking();
         if (request.Status.HasValue)
         {
@@ -36,16 +37,26 @@ public sealed class SearchBookHandler : IRequestHandler<SearchBookRequest, ApiRe
             query = query.Where(b => b.Status == BookStatus.Active);
         }
 
-        // ── Apply filters (PostgreSQL Full-Text Search + ILike fallback) ─────
+        // ── Apply filters (Không phân biệt hoa thường với ILIKE trên PostgreSQL) ─────
         if (!string.IsNullOrWhiteSpace(request.Keyword))
         {
             var keyword = request.Keyword.Trim();
-            query = query.Where(b =>
-                (b.SearchVector != null && b.SearchVector.Matches(EF.Functions.PlainToTsQuery("simple", keyword))) ||
-                EF.Functions.ILike(b.Title, $"%{keyword}%") ||
-                (b.Isbn != null && EF.Functions.ILike(b.Isbn, $"%{keyword}%")) ||
-                (b.Description != null && EF.Functions.ILike(b.Description, $"%{keyword}%")) ||
-                b.BookAuthors.Any(ba => EF.Functions.ILike(ba.Author.Name, $"%{keyword}%")));
+            if (isPostgres)
+            {
+                query = query.Where(b =>
+                    EF.Functions.ILike(b.Title, $"%{keyword}%") ||
+                    (b.Isbn != null && EF.Functions.ILike(b.Isbn, $"%{keyword}%")) ||
+                    (b.Description != null && EF.Functions.ILike(b.Description, $"%{keyword}%")) ||
+                    b.BookAuthors.Any(ba => EF.Functions.ILike(ba.Author.Name, $"%{keyword}%")));
+            }
+            else
+            {
+                query = query.Where(b =>
+                    EF.Functions.Like(b.Title, $"%{keyword}%") ||
+                    (b.Isbn != null && EF.Functions.Like(b.Isbn, $"%{keyword}%")) ||
+                    (b.Description != null && EF.Functions.Like(b.Description, $"%{keyword}%")) ||
+                    b.BookAuthors.Any(ba => EF.Functions.Like(ba.Author.Name, $"%{keyword}%")));
+            }
         }
 
         if (request.AuthorId.HasValue)
@@ -63,7 +74,14 @@ public sealed class SearchBookHandler : IRequestHandler<SearchBookRequest, ApiRe
         if (!string.IsNullOrWhiteSpace(request.Language))
         {
             var lang = request.Language.Trim();
-            query = query.Where(b => b.Language != null && EF.Functions.Like(b.Language, lang));
+            if (isPostgres)
+            {
+                query = query.Where(b => b.Language != null && EF.Functions.ILike(b.Language, lang));
+            }
+            else
+            {
+                query = query.Where(b => b.Language != null && EF.Functions.Like(b.Language, lang));
+            }
         }
 
         if (request.PublishedYear.HasValue)
@@ -75,13 +93,9 @@ public sealed class SearchBookHandler : IRequestHandler<SearchBookRequest, ApiRe
         var totalCount = await query.CountAsync(ct);
 
         // ── Project + paginate ────────────────────────────────────────────────
-        var orderedQuery = !string.IsNullOrWhiteSpace(request.Keyword)
-            ? query.OrderByDescending(b => b.SearchVector!.Rank(EF.Functions.PlainToTsQuery("simple", request.Keyword.Trim())))
-                   .ThenByDescending(b => b.CreatedAt)
-            : query.OrderByDescending(b => b.CreatedAt)
-                   .ThenBy(b => b.Title);
-
-        var items = await orderedQuery
+        var items = await query
+            .OrderByDescending(b => b.CreatedAt)
+            .ThenBy(b => b.Title)
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .Select(b => new BookSummary(
@@ -96,7 +110,8 @@ public sealed class SearchBookHandler : IRequestHandler<SearchBookRequest, ApiRe
                 b.BookAuthors.Select(ba => ba.Author.Name).ToList(),
                 b.BookCategories.Select(bc => bc.Category.Name).ToList(),
                 b.Description,
-                b.Status.ToString()
+                b.Status.ToString(),
+                b.BookCategories.Select(bc => bc.CategoryId).ToList()
             ))
             .ToListAsync(ct);
 

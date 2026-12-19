@@ -67,7 +67,7 @@ public sealed class AddBookHandler : IRequestHandler<AddBookRequest, ApiResponse
             PageCount = request.PageCount,
             BookValue = request.BookValue,
             CoverImageUrl = request.CoverImageUrl?.Trim(),
-            Status = BookStatus.Active,
+            Status = request.InitialStatus ?? BookStatus.Active,
             CreatedAt = DateTime.UtcNow
         };
 

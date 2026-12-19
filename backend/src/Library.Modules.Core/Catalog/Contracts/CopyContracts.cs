@@ -22,3 +22,16 @@ public record SetCopyStatusCommand(int CopyId, CopyStatus? ExpectedStatus, CopyS
 public record GetActiveBookCopiesCountQuery() : IRequest<int>;
 public record GetActiveBookTitlesCountQuery() : IRequest<int>;
 
+public record BookCatalogSummary(
+    int BookId,
+    string Title,
+    string? CoverImageUrl,
+    string Authors,
+    short? PublishedYear,
+    bool IsActive,
+    int TotalCopies,
+    int AvailableCopies);
+
+public record GetBookCatalogSummariesQuery(IReadOnlyCollection<int> BookIds)
+    : IRequest<IReadOnlyDictionary<int, BookCatalogSummary>>;
+

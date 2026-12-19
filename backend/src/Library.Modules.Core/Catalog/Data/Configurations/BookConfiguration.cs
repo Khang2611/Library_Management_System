@@ -12,7 +12,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
 
         builder.Property(b => b.Isbn).HasMaxLength(20).IsUnicode(false);
         builder.Property(b => b.Title).HasMaxLength(500).IsRequired();
-        builder.Property(b => b.Description).HasColumnType("nvarchar(max)");
+        builder.Property(b => b.Description);
         builder.Property(b => b.Publisher).HasMaxLength(200);
         builder.Property(b => b.Language).HasMaxLength(50);
         builder.Property(b => b.CoverImageUrl).HasMaxLength(500);
@@ -32,14 +32,6 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
             .IsRowVersion();
 
         builder.HasIndex(b => b.Isbn).IsUnique().HasFilter("\"Isbn\" IS NOT NULL");
-
-        builder.HasGeneratedTsVectorColumn(
-            b => b.SearchVector!,
-            "simple",
-            b => new { b.Title, b.Description });
-
-        builder.HasIndex(b => b.SearchVector)
-            .HasMethod("GIN");
 
         // Check constraints
         builder.ToTable("Books", t =>

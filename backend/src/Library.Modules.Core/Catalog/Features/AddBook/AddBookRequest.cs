@@ -1,3 +1,4 @@
+using Library.Modules.Core.Catalog.Data;
 using Library.Modules.Core.Shared;
 using MediatR;
 
@@ -14,5 +15,6 @@ public record AddBookRequest(
     decimal? BookValue,
     string? CoverImageUrl,
     List<int> AuthorIds,
-    List<int> CategoryIds
+    List<int> CategoryIds,
+    BookStatus? InitialStatus = null
 ) : IRequest<ApiResponse<int>>;

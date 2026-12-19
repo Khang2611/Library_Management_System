@@ -11,4 +11,9 @@ public interface IStorageService
     /// <param name="ct">CancellationToken.</param>
     /// <returns>Đường link URL công khai của ảnh.</returns>
     Task<string> UploadBookCoverAsync(IFormFile file, CancellationToken ct = default);
+
+    /// <summary>
+    /// Tải ảnh minh chứng báo cáo mất/hỏng sách (tối đa 3 ảnh, 5MB/ảnh) lên R2 (thư mục incident-evidence/) hoặc lưu cục bộ.
+    /// </summary>
+    Task<List<string>> UploadIncidentEvidenceAsync(IReadOnlyList<IFormFile> files, CancellationToken ct = default);
 }

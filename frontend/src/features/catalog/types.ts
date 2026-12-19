@@ -114,6 +114,7 @@ export interface CreateBookRequest {
   coverImageUrl?: string
   initialCopies?: number
   initialLocationId?: number | null
+  initialStatus?: 'Active' | 'Inactive'
 }
 
 export interface UpdateBookRequest {

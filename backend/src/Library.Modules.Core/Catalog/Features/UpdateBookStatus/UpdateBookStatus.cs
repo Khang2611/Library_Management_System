@@ -50,7 +50,7 @@ public sealed class UpdateBookStatusHandler : IRequestHandler<UpdateBookStatusRe
                 c => c.BookId == book.Id && (c.Status == CopyStatus.Borrowed || c.Status == CopyStatus.Reserved),
                 ct);
             if (hasBusyCopies)
-                return ApiResponse<bool>.Fail("Không thể ngừng lưu hành đầu sách đang có bản sao được mượn hoặc đặt trước.");
+                return ApiResponse<bool>.Fail("Không thể ngừng lưu hành đầu sách đang có bản sao được mượn hoặc đặt mượn.");
         }
 
         book.Status = request.NewStatus;

@@ -105,7 +105,7 @@ export const buildAdminBookColumns = ({
             description={
               isInactive
                 ? 'Tài liệu sẽ hiển thị lại trên mục lục bạn đọc.'
-                : 'Tài liệu sẽ bị ẩn khỏi bạn đọc và không thể đặt trước mới.'
+                : 'Tài liệu sẽ bị ẩn khỏi bạn đọc và không thể đặt mượn mới.'
             }
             onConfirm={() => onToggleStatus(record)}
             okText={isInactive ? 'Mở khóa' : 'Ngừng lưu hành'}
