@@ -14,6 +14,7 @@ public class CirculationDbContext(DbContextOptions<CirculationDbContext> options
     public DbSet<LoanSlipDetail> LoanSlipDetails => Set<LoanSlipDetail>();
     public DbSet<Renewal> Renewals => Set<Renewal>();
     public DbSet<Incident> Incidents => Set<Incident>();
+    public DbSet<IncidentReport> IncidentReports => Set<IncidentReport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

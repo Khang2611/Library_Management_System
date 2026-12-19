@@ -24,7 +24,7 @@ public class LoanSlipDetailConfiguration : IEntityTypeConfiguration<LoanSlipDeta
         // Check constraint
         builder.ToTable("LoanSlipDetails", t =>
         {
-            t.HasCheckConstraint("CK_LoanSlipDetails_Status", "\"Status\" IN ('Borrowing', 'Returned', 'Lost', 'Damaged')");
+            t.HasCheckConstraint("CK_LoanSlipDetails_Status", "\"Status\" IN ('Borrowing', 'Returned', 'Lost', 'Damaged', 'IncidentReported')");
         });
 
         // Within Circulation

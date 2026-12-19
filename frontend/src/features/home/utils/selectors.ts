@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import type { BookDto } from '@/features/catalog'
-import type { LoanDetailDto, LoanSlipDto, ReservationDto } from '@/features/circulation'
+import { isLoanDetailActive, type LoanDetailDto, type LoanSlipDto, type ReservationDto } from '@/features/circulation'
 import type { FineDto } from '@/features/billing'
 import { DEFAULT_LIBRARY_POLICY } from '@/features/policy/types'
 import { getVnTodayKey, toVnDateKey } from '@/shared/utils/format'
@@ -22,11 +22,11 @@ export const daysUntil = (iso: string): number =>
 export const getActiveDetails = (slips: LoanSlipDto[]): LoanDetailDto[] =>
   slips
     .flatMap((s) => s.details)
-    .filter((d) => d.status !== 'Returned')
+    .filter((d) => isLoanDetailActive(d.status))
     .sort((a, b) => dayjs(toVnDateKey(a.dueDate)).valueOf() - dayjs(toVnDateKey(b.dueDate)).valueOf())
 
 export const isOverdue = (d: LoanDetailDto): boolean =>
-  d.status === 'Overdue' || daysUntil(d.dueDate) < 0
+  isLoanDetailActive(d.status) && (d.status === 'Overdue' || daysUntil(d.dueDate) < 0)
 
 export interface LoanSummary {
   active: number

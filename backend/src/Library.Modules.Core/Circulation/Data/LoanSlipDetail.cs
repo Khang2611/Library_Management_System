@@ -50,4 +50,4 @@ public class LoanSlipDetail
     }
 }
 
-public enum LoanDetailStatus { Borrowing, Returned, Lost, Damaged }
+public enum LoanDetailStatus { Borrowing, Returned, Lost, Damaged, IncidentReported }

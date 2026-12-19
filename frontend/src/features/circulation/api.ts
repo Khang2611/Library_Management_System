@@ -16,6 +16,10 @@ import type {
   CreateBookLaunchEventRequest,
   EventPreOrderDto,
   MyPreOrderDto,
+  MyIncidentReportDto,
+  AdminIncidentReportDto,
+  SubmitIncidentReportPayload,
+  ReviewIncidentReportPayload,
 } from './types'
 
 export const circulationApi = {
@@ -410,5 +414,67 @@ export const circulationApi = {
 
   cancelPreOrder: async (id: string | number): Promise<void> => {
     await apiClient.delete<ApiResponse>(`/api/circulation/pre-orders/${id}`)
+  },
+
+  // ── Bạn đọc tự báo mất/hỏng sách & Thủ thư duyệt ──────────────────────────
+  uploadIncidentEvidence: async (files: File[]): Promise<string[]> => {
+    const formData = new FormData()
+    files.forEach((f) => formData.append('files', f))
+    const res = await apiClient.post<ApiResponse<string[]>>(
+      '/api/catalog/incident-evidence/upload',
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    )
+    return res.data.data || []
+  },
+
+  submitIncidentReport: async (data: SubmitIncidentReportPayload): Promise<number> => {
+    const typeMap: Record<string, number> = { Lost: 0, Damaged: 1 }
+    const res = await apiClient.post<ApiResponse<number>>('/api/circulation/incident-reports', {
+      loanSlipDetailId: data.loanSlipDetailId,
+      incidentType: typeMap[data.incidentType] ?? 1,
+      description: data.description,
+      occurredOn: data.occurredOn,
+      evidenceUrls: data.evidenceUrls || [],
+    })
+    return res.data.data!
+  },
+
+  getMyIncidentReports: async (): Promise<MyIncidentReportDto[]> => {
+    const res = await apiClient.get<ApiResponse<MyIncidentReportDto[]>>('/api/circulation/my-incident-reports')
+    return res.data.data || []
+  },
+
+  getAllIncidentReports: async (params?: {
+    status?: string
+    page?: number
+    pageSize?: number
+  }): Promise<{ items: AdminIncidentReportDto[]; totalCount: number }> => {
+    const queryParams: Record<string, unknown> = {
+      page: params?.page || 1,
+      pageSize: params?.pageSize || 20,
+    }
+    if (params?.status && params.status !== 'ALL') {
+      queryParams.status = params.status
+    }
+    const res = await apiClient.get<ApiResponse<{ items: AdminIncidentReportDto[]; totalCount: number }>>(
+      '/api/circulation/incident-reports',
+      { params: queryParams }
+    )
+    return res.data.data || { items: [], totalCount: 0 }
+  },
+
+  reviewIncidentReport: async (reportId: number, data: ReviewIncidentReportPayload): Promise<number> => {
+    const severityMap: Record<string, number> = { Minor: 0, Major: 1, TotalLoss: 2 }
+    const res = await apiClient.post<ApiResponse<number>>(
+      `/api/circulation/incident-reports/${reportId}/review`,
+      {
+        approved: data.approved,
+        severity: data.severity ? (severityMap[data.severity] ?? 0) : undefined,
+        compensationAmount: data.compensationAmount,
+        rejectReason: data.rejectReason,
+      }
+    )
+    return res.data.data!
   },
 }

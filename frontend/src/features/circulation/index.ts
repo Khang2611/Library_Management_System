@@ -1,5 +1,6 @@
 export { circulationRoutes } from './routes'
 export { circulationApi } from './api'
+export { isLoanDetailActive } from './utils/loanStatus'
 export { RenewModal } from './components/RenewModal'
 export { ReserveButton } from './components/ReserveButton'
 export { CirculationRestrictionBanner } from './components/CirculationRestrictionBanner'

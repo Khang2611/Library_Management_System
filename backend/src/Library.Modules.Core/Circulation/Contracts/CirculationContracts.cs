@@ -23,7 +23,8 @@ public record CirculationStatsDto(
     int PendingRenewals = 0,
     int ReadyReservations = 0,
     int WaitingReservations = 0,
-    int DueTodayLoans = 0
+    int DueTodayLoans = 0,
+    int PendingIncidentReports = 0
 );
 public record GetCirculationStatsQuery(DateOnly TodayVn, DateTime StartUtc, DateTime EndUtc) : IRequest<CirculationStatsDto>;
 

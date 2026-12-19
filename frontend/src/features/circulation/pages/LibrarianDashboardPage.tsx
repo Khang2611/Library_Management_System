@@ -63,6 +63,13 @@ export const LibrarianDashboardPage: React.FC = () => {
           tone="warning"
         />
         <DeskTile label="Sách quá hạn" value={data.overdueTotalCount} sub="cuốn chưa trả, cần nhắc bạn đọc" to="/admin/loans" tone="danger" />
+        <DeskTile
+          label="Báo cáo sự cố chờ duyệt"
+          value={data.pendingIncidentReports}
+          sub="báo mất/hỏng từ bạn đọc"
+          to="/admin/incident-reports"
+          tone="warning"
+        />
         <DeskTile label="Đến hạn hôm nay" value={data.dueToday} sub="cuốn dự kiến được trả" to="/admin/loans" />
       </div>
 

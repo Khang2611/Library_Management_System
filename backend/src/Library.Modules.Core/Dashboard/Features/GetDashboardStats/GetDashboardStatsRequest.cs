@@ -18,6 +18,7 @@ public record DashboardStatsDto(
     int PendingRenewals = 0,
     int ReadyReservations = 0,
     int WaitingReservations = 0,
-    int DueTodayLoans = 0
+    int DueTodayLoans = 0,
+    int PendingIncidentReports = 0
 );
 

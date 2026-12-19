@@ -47,6 +47,10 @@ public sealed class GetCirculationStatsHandler : IRequestHandler<GetCirculationS
             .AsNoTracking()
             .CountAsync(r => r.Status == RenewalStatus.Pending, ct);
 
+        var pendingIncidentReports = await _db.IncidentReports
+            .AsNoTracking()
+            .CountAsync(r => r.Status == IncidentReportStatus.Pending, ct);
+
         var dueTodayLoans = await _db.LoanSlipDetails
             .AsNoTracking()
             .CountAsync(d =>
@@ -80,7 +84,8 @@ public sealed class GetCirculationStatsHandler : IRequestHandler<GetCirculationS
             pendingRenewals,
             readyReservations,
             waitingReservations,
-            dueTodayLoans);
+            dueTodayLoans,
+            pendingIncidentReports);
     }
 }
 

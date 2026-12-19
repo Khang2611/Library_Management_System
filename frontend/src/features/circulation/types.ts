@@ -22,7 +22,7 @@ export interface LoanDetailDto {
   returnDate?: string
   returnedDate?: string
   actualReturnDate?: string
-  status: 'Borrowing' | 'Returned' | 'Overdue' | string
+  status: 'Borrowing' | 'Returned' | 'Overdue' | 'Damaged' | 'Lost' | 'IncidentReported' | string
   renewalCount: number
   renewalsCount?: number
   fineAmount?: number
@@ -215,4 +215,46 @@ export interface MyPreOrderDto {
   createdAt: string
   convertedAt?: string | null
   reservationId?: number | null
+}
+
+export type IncidentReportStatus = 'Pending' | 'Approved' | 'Rejected'
+
+export interface MyIncidentReportDto {
+  id: number
+  loanSlipDetailId: number
+  loanSlipId: number
+  bookCopyId: number
+  bookTitle?: string | null
+  barcode?: string | null
+  incidentType: IncidentType
+  description: string
+  occurredOn: string
+  evidenceUrls: string[]
+  status: IncidentReportStatus
+  rejectReason?: string | null
+  incidentId?: number | null
+  createdAt: string
+  reviewedAt?: string | null
+}
+
+export interface AdminIncidentReportDto extends MyIncidentReportDto {
+  reporterAccountId: number
+  readerName?: string | null
+  bookValue?: number | null
+  librarianId?: number | null
+}
+
+export interface SubmitIncidentReportPayload {
+  loanSlipDetailId: number
+  incidentType: IncidentType
+  description: string
+  occurredOn: string
+  evidenceUrls?: string[]
+}
+
+export interface ReviewIncidentReportPayload {
+  approved: boolean
+  severity?: IncidentSeverity
+  compensationAmount?: number
+  rejectReason?: string
 }

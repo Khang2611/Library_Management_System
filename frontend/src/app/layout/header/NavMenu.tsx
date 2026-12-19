@@ -1,7 +1,7 @@
 import React from 'react'
 import { Menu } from 'antd'
 import type { MenuProps } from 'antd'
-import { ReadOutlined, DollarOutlined, DashboardOutlined } from '@ant-design/icons'
+import { ReadOutlined, DollarOutlined, DashboardOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/identity'
 import { HEADER_HEIGHT, ADMIN_HOME_PATH } from './constants'
@@ -72,6 +72,11 @@ export const NavMenu: React.FC<{ onHome: () => void }> = ({ onHome }) => {
             key: '/my-loans',
             icon: <ReadOutlined style={{ color: '#B08D3C' }} />,
             label: navLabel('Mượn & đặt mượn'),
+          },
+          {
+            key: '/my-incident-reports',
+            icon: <ExclamationCircleOutlined style={{ color: '#B08D3C' }} />,
+            label: navLabel('Báo cáo sự cố'),
           },
           {
             key: '/events',

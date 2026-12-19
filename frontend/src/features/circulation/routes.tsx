@@ -1,11 +1,13 @@
 import type { RouteObject } from 'react-router-dom'
 import { MyLoansPage } from './pages/MyLoansPage'
+import { MyIncidentReportsPage } from './pages/MyIncidentReportsPage'
 import { AdminLoansPage } from './pages/AdminLoansPage'
 import { AdminBorrowPage } from './pages/AdminBorrowPage'
 import { AdminReturnPage } from './pages/AdminReturnPage'
 import { AdminReservationsPage } from './pages/AdminReservationsPage'
 import { AdminRenewalsPage } from './pages/AdminRenewalsPage'
 import { AdminEventsPage } from './pages/AdminEventsPage'
+import { AdminIncidentReportsPage } from './pages/AdminIncidentReportsPage'
 import { EventsPage } from './pages/EventsPage'
 import { LibrarianDashboardPage } from './pages/LibrarianDashboardPage'
 import { PrivateRoute } from '@/features/identity'
@@ -24,6 +26,14 @@ export const circulationRoutes: RouteObject[] = [
     element: (
       <PrivateRoute allowedRoles={['Reader', 'Librarian', 'Admin']}>
         <MyLoansPage />
+      </PrivateRoute>
+    ),
+  },
+  {
+    path: '/my-incident-reports',
+    element: (
+      <PrivateRoute allowedRoles={['Reader', 'Librarian', 'Admin']}>
+        <MyIncidentReportsPage />
       </PrivateRoute>
     ),
   },
@@ -76,6 +86,14 @@ export const circulationRoutes: RouteObject[] = [
     element: (
       <PrivateRoute allowedRoles={['Librarian', 'Admin']}>
         <AdminRenewalsPage />
+      </PrivateRoute>
+    ),
+  },
+  {
+    path: '/admin/incident-reports',
+    element: (
+      <PrivateRoute allowedRoles={['Librarian', 'Admin']}>
+        <AdminIncidentReportsPage />
       </PrivateRoute>
     ),
   },

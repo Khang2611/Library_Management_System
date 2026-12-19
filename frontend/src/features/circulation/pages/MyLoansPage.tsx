@@ -7,7 +7,9 @@ import { circulationApi } from '../api'
 import { usePublicPolicy } from '@/features/policy'
 import type { LoanSlipDto, LoanDetailDto, ReservationDto, MyPreOrderDto } from '../types'
 import { RenewModal } from '../components/RenewModal'
+import { SubmitIncidentReportModal } from '../components/SubmitIncidentReportModal'
 import { buildActiveLoanColumns, historyLoanColumns, buildReservationColumns } from '../components/myLoansColumns'
+import { isLoanDetailInActiveTab } from '../utils/loanStatus'
 import { PageHeader } from '@/shared/components/PageHeader'
 import { SpineTag } from '@/shared/components/SpineTag'
 import { LoadingState } from '@/shared/components/LoadingState'
@@ -24,6 +26,10 @@ export const MyLoansPage: React.FC = () => {
   // Modal gia hạn
   const [renewModalOpen, setRenewModalOpen] = useState(false)
   const [selectedDetail, setSelectedDetail] = useState<LoanDetailDto | null>(null)
+
+  // Modal tự báo mất/hỏng sách
+  const [reportModalOpen, setReportModalOpen] = useState(false)
+  const [reportDetail, setReportDetail] = useState<LoanDetailDto | null>(null)
 
   const fetchData = async () => {
     try {
@@ -53,10 +59,10 @@ export const MyLoansPage: React.FC = () => {
 
   loans.forEach((slip) => {
     slip.details.forEach((dtl) => {
-      if (dtl.status === 'Returned') {
-        historyDetails.push(dtl)
-      } else {
+      if (isLoanDetailInActiveTab(dtl.status)) {
         activeDetails.push(dtl)
+      } else {
+        historyDetails.push(dtl)
       }
     })
   })
@@ -114,7 +120,7 @@ export const MyLoansPage: React.FC = () => {
       key: 'status',
       width: 150,
       render: (status: string) => {
-        if (status === 'Waiting') return <SpineTag variant="accent">Đang chờ sách về</SpineTag>
+        if (status === 'Waiting') return <SpineTag variant="primary">Đang chờ sách về</SpineTag>
         if (status === 'Converted') return <SpineTag variant="primary">Đã chuyển đặt mượn</SpineTag>
         if (status === 'Cancelled') return <Tag>Đã hủy</Tag>
         return <Tag>{status}</Tag>
@@ -145,7 +151,12 @@ export const MyLoansPage: React.FC = () => {
     setRenewModalOpen(true)
   }
 
-  const activeColumns = buildActiveLoanColumns(handleOpenRenew, rules.maxRenewTimes)
+  const handleOpenReportIncident = (dtl: LoanDetailDto) => {
+    setReportDetail(dtl)
+    setReportModalOpen(true)
+  }
+
+  const activeColumns = buildActiveLoanColumns(handleOpenRenew, rules.maxRenewTimes, handleOpenReportIncident)
   const reservationColumns = buildReservationColumns(handleCancelReservation)
 
   if (loading) return <LoadingState tip="Đang tải dữ liệu mượn trả của bạn đọc..." />
@@ -269,6 +280,14 @@ export const MyLoansPage: React.FC = () => {
         open={renewModalOpen}
         loanDetail={selectedDetail}
         onClose={() => setRenewModalOpen(false)}
+        onSuccess={fetchData}
+      />
+
+      {/* Modal bạn đọc tự báo mất/hỏng sách */}
+      <SubmitIncidentReportModal
+        open={reportModalOpen}
+        loanDetail={reportDetail}
+        onClose={() => setReportModalOpen(false)}
         onSuccess={fetchData}
       />
     </div>

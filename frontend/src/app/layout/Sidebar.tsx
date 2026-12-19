@@ -17,6 +17,7 @@ import {
   AppstoreOutlined,
   CalendarOutlined,
   SettingOutlined,
+  ExclamationCircleOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/identity'
@@ -148,6 +149,12 @@ export const Sidebar: React.FC = () => {
           label: 'Duyệt yêu cầu gia hạn',
           onClick: () => handleNav('/admin/renewals'),
         },
+        {
+          key: '/admin/incident-reports',
+          icon: <ExclamationCircleOutlined />,
+          label: 'Báo cáo sự cố',
+          onClick: () => handleNav('/admin/incident-reports'),
+        },
       ],
     },
     {
@@ -190,7 +197,8 @@ export const Sidebar: React.FC = () => {
       location.pathname.startsWith('/admin/loans') ||
       location.pathname.startsWith('/admin/reservations') ||
       location.pathname.startsWith('/admin/events') ||
-      location.pathname.startsWith('/admin/renewals')
+      location.pathname.startsWith('/admin/renewals') ||
+      location.pathname.startsWith('/admin/incident-reports')
     ) {
       return ['grp-circulation']
     }

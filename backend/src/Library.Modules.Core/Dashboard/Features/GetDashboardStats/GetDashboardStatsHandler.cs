@@ -38,7 +38,8 @@ public sealed class GetDashboardStatsHandler : IRequestHandler<GetDashboardStats
             PendingRenewals: circulation.PendingRenewals,
             ReadyReservations: circulation.ReadyReservations,
             WaitingReservations: circulation.WaitingReservations,
-            DueTodayLoans: circulation.DueTodayLoans
+            DueTodayLoans: circulation.DueTodayLoans,
+            PendingIncidentReports: circulation.PendingIncidentReports
         );
 
         return ApiResponse<DashboardStatsDto>.Ok(dto);

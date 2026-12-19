@@ -1,9 +1,10 @@
 import React from 'react'
-import { Button, Popconfirm } from 'antd'
+import { Button, Popconfirm, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { SyncOutlined, CloseCircleOutlined } from '@ant-design/icons'
+import { SyncOutlined, CloseCircleOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import type { LoanDetailDto, ReservationDto } from '../types'
+import { isLoanDetailActive } from '../utils/loanStatus'
 import { DEFAULT_LIBRARY_POLICY } from '@/features/policy/types'
 import { SpineTag } from '@/shared/components/SpineTag'
 import { BookTitleCell } from '@/shared/components/BookTitleCell'
@@ -14,6 +15,7 @@ import { outlineButtonStyle } from '@/shared/styles/ui'
 export const buildActiveLoanColumns = (
   onRenew: (detail: LoanDetailDto) => void,
   maxRenewals: number = DEFAULT_LIBRARY_POLICY.maxRenewals,
+  onReportIncident?: (detail: LoanDetailDto) => void,
 ): ColumnsType<LoanDetailDto> => [
   {
     title: 'Mã bản sao',
@@ -33,8 +35,10 @@ export const buildActiveLoanColumns = (
     dataIndex: 'dueDate',
     key: 'dueDate',
     width: 140,
-    render: (date: string) => {
-      const isOverdue = dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(date)))
+    render: (date: string, record) => {
+      const isOverdue =
+        isLoanDetailActive(record.status) &&
+        (record.status === 'Overdue' || dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(date))))
       return (
         <span
           style={{
@@ -51,9 +55,14 @@ export const buildActiveLoanColumns = (
   {
     title: 'Trạng thái',
     key: 'status',
-    width: 140,
+    width: 190,
     render: (_, record) => {
-      const isOverdue = dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(record.dueDate)))
+      if (record.status === 'IncidentReported') {
+        return <SpineTag variant="warning">Đã báo sự cố, chờ thủ thư xác nhận</SpineTag>
+      }
+      const isOverdue =
+        isLoanDetailActive(record.status) &&
+        (record.status === 'Overdue' || dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(record.dueDate))))
       if (isOverdue) {
         return <SpineTag variant="danger">Quá hạn trả</SpineTag>
       }
@@ -70,18 +79,33 @@ export const buildActiveLoanColumns = (
   {
     title: 'Hành động',
     key: 'actions',
-    width: 130,
-    render: (_, record) => (
-      <Button
-        size="small"
-        icon={<SyncOutlined />}
-        onClick={() => onRenew(record)}
-        disabled={record.renewalCount >= maxRenewals}
-        style={outlineButtonStyle}
-      >
-        Gia hạn
-      </Button>
-    ),
+    width: 215,
+    render: (_, record) =>
+      record.status === 'IncidentReported' ? (
+        <span style={{ color: 'var(--muted-foreground)', fontSize: 12 }}>Đang chờ xác nhận</span>
+      ) : (
+        <Space size={6}>
+          <Button
+            size="small"
+            icon={<SyncOutlined />}
+            onClick={() => onRenew(record)}
+            disabled={!isLoanDetailActive(record.status) || record.renewalCount >= maxRenewals}
+            style={outlineButtonStyle}
+          >
+            Gia hạn
+          </Button>
+          {onReportIncident && (
+            <Button
+              size="small"
+              danger
+              icon={<ExclamationCircleOutlined />}
+              onClick={() => onReportIncident(record)}
+            >
+              Báo mất/hỏng
+            </Button>
+          )}
+        </Space>
+      ),
   },
 ]
 
@@ -116,9 +140,15 @@ export const historyLoanColumns: ColumnsType<LoanDetailDto> = [
   },
   {
     title: 'Trạng thái',
+    dataIndex: 'status',
     key: 'status',
-    width: 120,
-    render: () => <SpineTag variant="neutral">Đã trả</SpineTag>,
+    width: 130,
+    render: (status: string) => {
+      if (status === 'Damaged') return <SpineTag variant="warning">Đã báo hỏng</SpineTag>
+      if (status === 'Lost') return <SpineTag variant="danger">Đã báo mất</SpineTag>
+      if (status === 'Cancelled') return <SpineTag variant="neutral">Đã hủy</SpineTag>
+      return <SpineTag variant="neutral">Đã trả</SpineTag>
+    },
   },
 ]
 

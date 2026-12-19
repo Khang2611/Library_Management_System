@@ -18,6 +18,10 @@ public static class CirculationEndpoints
         Library.Modules.Core.Circulation.Features.GetAllRenewals.GetAllRenewalsEndpoint.Map(app);
         Library.Modules.Core.Circulation.Features.GetMyReservations.GetMyReservationsEndpoint.Map(app);
         Library.Modules.Core.Circulation.Features.GetCirculationEligibility.GetCirculationEligibilityEndpoint.Map(app);
+        Library.Modules.Core.Circulation.Features.SubmitIncidentReport.SubmitIncidentReportEndpoint.Map(app);
+        Library.Modules.Core.Circulation.Features.GetMyIncidentReports.GetMyIncidentReportsEndpoint.Map(app);
+        Library.Modules.Core.Circulation.Features.GetAllIncidentReports.GetAllIncidentReportsEndpoint.Map(app);
+        Library.Modules.Core.Circulation.Features.ReviewIncidentReport.ReviewIncidentReportEndpoint.Map(app);
     }
 }
 

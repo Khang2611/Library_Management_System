@@ -33,8 +33,8 @@ public sealed class ReportIncidentHandler : IRequestHandler<ReportIncidentReques
             .FirstOrDefaultAsync(d => d.Id == request.LoanSlipDetailId, ct);
         if (detail == null) return ApiResponse<long>.Fail("Chi tiết phiếu mượn không tồn tại.");
 
-        if (detail.Status != LoanDetailStatus.Borrowing)
-            return ApiResponse<long>.Fail("Bản sao sách này không ở trạng thái đang mượn (đã hoàn trả hoặc đã lập biên bản sự cố trước đó).");
+        if (detail.Status != LoanDetailStatus.Borrowing && detail.Status != LoanDetailStatus.IncidentReported)
+            return ApiResponse<long>.Fail("Bản sao sách này không ở trạng thái đang mượn hoặc chờ xác nhận sự cố.");
 
         var hasExistingIncident = await _db.Incidents
             .AnyAsync(i => i.LoanSlipDetailId == request.LoanSlipDetailId && i.Status != IncidentStatus.Cancelled, ct);
@@ -71,7 +71,7 @@ public sealed class ReportIncidentHandler : IRequestHandler<ReportIncidentReques
 
         var slip = await _db.LoanSlips.Include(l => l.Details)
             .FirstOrDefaultAsync(l => l.Id == detail.LoanSlipId, ct);
-        if (slip != null && slip.Details.All(d => d.Status != LoanDetailStatus.Borrowing))
+        if (slip != null && slip.Details.All(d => d.Status != LoanDetailStatus.Borrowing && d.Status != LoanDetailStatus.IncidentReported))
         {
             slip.Status = LoanStatus.Returned;
             slip.UpdatedAt = DateTime.UtcNow;
@@ -79,6 +79,38 @@ public sealed class ReportIncidentHandler : IRequestHandler<ReportIncidentReques
         }
 
         await _db.SaveChangesAsync(ct);
+
+        // Tự động đóng báo cáo sự cố Pending của bạn đọc (nếu có) thành Approved và gắn IncidentId
+        var pendingReports = await _db.IncidentReports
+            .Where(r => r.LoanSlipDetailId == request.LoanSlipDetailId && r.Status == IncidentReportStatus.Pending)
+            .ToListAsync(ct);
+        if (pendingReports.Count > 0)
+        {
+            var now = DateTime.UtcNow;
+            foreach (var r in pendingReports)
+            {
+                r.Status = IncidentReportStatus.Approved;
+                r.LibrarianId = request.LibrarianId;
+                r.IncidentId = incident.Id;
+                r.ReviewedAt = now;
+            }
+            await _db.SaveChangesAsync(ct);
+
+            foreach (var r in pendingReports)
+            {
+                await _mediator.Publish(new IncidentReportReviewedEvent(
+                    r.Id,
+                    r.LoanSlipDetailId,
+                    r.ReporterAccountId,
+                    detail.BookCopyId,
+                    r.IncidentType.ToString(),
+                    Approved: true,
+                    RejectReason: null,
+                    IncidentId: incident.Id,
+                    CompensationAmount: incident.CompensationAmount,
+                    ReviewedAt: now), ct);
+            }
+        }
 
         await _mediator.Publish(new IncidentReportedEvent(
             incident.Id, incident.LoanSlipDetailId, detail.LoanSlip.AccountId, incident.LibrarianId, incident.IncidentType, incident.Severity, incident.CompensationAmount), ct);
