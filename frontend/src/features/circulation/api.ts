@@ -12,6 +12,10 @@ import type {
   ApproveRenewalRequest,
   ReportIncidentRequest,
   CirculationEligibilityResult,
+  BookLaunchEventDto,
+  CreateBookLaunchEventRequest,
+  EventPreOrderDto,
+  MyPreOrderDto,
 } from './types'
 
 export const circulationApi = {
@@ -354,5 +358,57 @@ export const circulationApi = {
   getCirculationEligibility: async (accountId: number): Promise<CirculationEligibilityResult> => {
     const res = await apiClient.get<ApiResponse<CirculationEligibilityResult>>(`/api/circulation/eligibility/${accountId}`)
     return res.data.data!
+  },
+
+  // ── Sự kiện & Đặt trước sách mới (FIFO) ─────────────────────────────────────
+  getEvents: async (includeAll = false): Promise<BookLaunchEventDto[]> => {
+    const res = await apiClient.get<ApiResponse<BookLaunchEventDto[]>>('/api/circulation/events', {
+      params: { includeAll },
+    })
+    return res.data.data || []
+  },
+
+  getEventDetail: async (id: string | number): Promise<BookLaunchEventDto> => {
+    const res = await apiClient.get<ApiResponse<BookLaunchEventDto>>(`/api/circulation/events/${id}`)
+    return res.data.data!
+  },
+
+  createEvent: async (data: CreateBookLaunchEventRequest): Promise<number> => {
+    const res = await apiClient.post<ApiResponse<number>>('/api/circulation/events', data)
+    return res.data.data!
+  },
+
+  publishEvent: async (id: string | number): Promise<void> => {
+    await apiClient.post<ApiResponse>(`/api/circulation/events/${id}/publish`)
+  },
+
+  closeEvent: async (id: string | number): Promise<void> => {
+    await apiClient.post<ApiResponse>(`/api/circulation/events/${id}/close`)
+  },
+
+  updateEventSchedule: async (
+    id: string | number,
+    data: { startAt?: string | null; endAt?: string | null; expectedReleaseDate?: string | null; note?: string | null },
+  ): Promise<void> => {
+    await apiClient.patch<ApiResponse>(`/api/circulation/events/${id}/schedule`, data)
+  },
+
+  getEventPreOrders: async (id: string | number): Promise<EventPreOrderDto[]> => {
+    const res = await apiClient.get<ApiResponse<EventPreOrderDto[]>>(`/api/circulation/events/${id}/pre-orders`)
+    return res.data.data || []
+  },
+
+  createPreOrder: async (eventId: number, bookId: number): Promise<number> => {
+    const res = await apiClient.post<ApiResponse<number>>('/api/circulation/pre-orders', { eventId, bookId })
+    return res.data.data!
+  },
+
+  getMyPreOrders: async (): Promise<MyPreOrderDto[]> => {
+    const res = await apiClient.get<ApiResponse<MyPreOrderDto[]>>('/api/circulation/my-pre-orders')
+    return res.data.data || []
+  },
+
+  cancelPreOrder: async (id: string | number): Promise<void> => {
+    await apiClient.delete<ApiResponse>(`/api/circulation/pre-orders/${id}`)
   },
 }

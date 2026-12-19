@@ -5,6 +5,8 @@ import { AdminBorrowPage } from './pages/AdminBorrowPage'
 import { AdminReturnPage } from './pages/AdminReturnPage'
 import { AdminReservationsPage } from './pages/AdminReservationsPage'
 import { AdminRenewalsPage } from './pages/AdminRenewalsPage'
+import { AdminEventsPage } from './pages/AdminEventsPage'
+import { EventsPage } from './pages/EventsPage'
 import { LibrarianDashboardPage } from './pages/LibrarianDashboardPage'
 import { PrivateRoute } from '@/features/identity'
 
@@ -54,6 +56,18 @@ export const circulationRoutes: RouteObject[] = [
     element: (
       <PrivateRoute allowedRoles={['Librarian', 'Admin']}>
         <AdminReservationsPage />
+      </PrivateRoute>
+    ),
+  },
+  {
+    path: '/events',
+    element: <EventsPage />,
+  },
+  {
+    path: '/admin/events',
+    element: (
+      <PrivateRoute allowedRoles={['Librarian', 'Admin']}>
+        <AdminEventsPage />
       </PrivateRoute>
     ),
   },

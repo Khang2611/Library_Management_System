@@ -128,6 +128,26 @@ export const AdminBookFormPage: React.FC = () => {
     }
   }
 
+  const handleAddForEvent = async () => {
+    try {
+      const values = (await form.validateFields()) as CreateBookRequest
+      setLoading(true)
+      const res = await catalogApi.createBook({
+        ...values,
+        initialCopies: 0,
+        initialLocationId: null,
+        initialStatus: 'Inactive',
+      })
+      message.success('Đã tạo đầu sách ở trạng thái chưa lưu hành và chuyển sang trang Sự kiện!')
+      navigate(`/admin/events?addBookId=${res.bookId || res.id}`)
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return
+      message.error(getErrorMessage(err, 'Lỗi khi thêm sách cho sự kiện'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   if (initialLoading) {
     return <LoadingState tip="Đang tải dữ liệu biểu mẫu sách..." />
   }
@@ -400,6 +420,11 @@ export const AdminBookFormPage: React.FC = () => {
             <Button type="primary" htmlType="submit" loading={loading} style={primaryButtonStyle}>
               {isEdit ? 'Lưu thay đổi' : 'Nhập sách vào kho'}
             </Button>
+            {!isEdit && (
+              <Button loading={loading} onClick={handleAddForEvent} style={radiusStyle}>
+                Thêm sách cho event
+              </Button>
+            )}
             <Button onClick={() => navigate('/admin/books')} style={radiusStyle}>Hủy bỏ</Button>
           </div>
         </Form>

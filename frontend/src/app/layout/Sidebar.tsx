@@ -15,6 +15,7 @@ import {
   RollbackOutlined,
   ClockCircleOutlined,
   AppstoreOutlined,
+  CalendarOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/identity'
@@ -131,8 +132,14 @@ export const Sidebar: React.FC = () => {
         {
           key: '/admin/reservations',
           icon: <ClockCircleOutlined />,
-          label: 'Danh sách đặt trước',
+          label: 'Danh sách đặt mượn',
           onClick: () => handleNav('/admin/reservations'),
+        },
+        {
+          key: '/admin/events',
+          icon: <CalendarOutlined />,
+          label: 'Sự kiện đặt trước',
+          onClick: () => handleNav('/admin/events'),
         },
         {
           key: '/admin/renewals',
@@ -175,6 +182,7 @@ export const Sidebar: React.FC = () => {
     if (
       location.pathname.startsWith('/admin/loans') ||
       location.pathname.startsWith('/admin/reservations') ||
+      location.pathname.startsWith('/admin/events') ||
       location.pathname.startsWith('/admin/renewals')
     ) {
       return ['grp-circulation']

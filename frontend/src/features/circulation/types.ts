@@ -145,3 +145,74 @@ export interface CirculationEligibilityResult {
   overdueFinesCount: number
   totalOverdueFineAmount: number
 }
+
+export type BookLaunchEventStatus = 'Draft' | 'Published' | 'Closed' | 'Cancelled'
+export type PreOrderStatus = 'Waiting' | 'Converted' | 'Cancelled' | 'Expired'
+
+export interface EventBookItemDto {
+  id: number
+  bookId: number
+  bookTitle: string
+  coverImageUrl?: string | null
+  authors: string
+  publishedYear?: number | null
+  maxPreOrders: number
+  currentPreOrders: number
+  remainingSlots: number
+  myPreOrderId?: number | null
+  myQueuePosition?: number | null
+  myPreOrderStatus?: PreOrderStatus | string | null
+}
+
+export interface BookLaunchEventDto {
+  id: number
+  title: string
+  description?: string | null
+  startAt?: string | null
+  endAt?: string | null
+  expectedReleaseDate?: string | null
+  status: BookLaunchEventStatus | string
+  createdAt: string
+  publishedAt?: string | null
+  books: EventBookItemDto[]
+}
+
+export interface CreateBookLaunchEventRequest {
+  title: string
+  description?: string
+  startAt?: string | null
+  endAt?: string | null
+  expectedReleaseDate?: string | null
+  publishNow: boolean
+  books: Array<{ bookId: number; maxPreOrders: number }>
+}
+
+export interface EventPreOrderDto {
+  id: number
+  eventId: number
+  bookId: number
+  bookTitle: string
+  accountId: number
+  readerName: string
+  queuePosition: number
+  status: PreOrderStatus | string
+  createdAt: string
+  convertedAt?: string | null
+  reservationId?: number | null
+}
+
+export interface MyPreOrderDto {
+  id: number
+  eventId: number
+  eventTitle: string
+  expectedReleaseDate?: string | null
+  bookId: number
+  bookTitle: string
+  coverImageUrl?: string | null
+  authors: string
+  queuePosition?: number | null
+  status: PreOrderStatus | string
+  createdAt: string
+  convertedAt?: string | null
+  reservationId?: number | null
+}

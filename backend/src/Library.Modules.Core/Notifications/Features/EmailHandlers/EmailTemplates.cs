@@ -362,5 +362,81 @@ public static class EmailTemplates
         var note = "Nếu bạn không còn nhu cầu mượn sách, bạn có thể hủy yêu cầu đặt mượn trực tuyến để nhường lượt cho bạn đọc khác.";
         return WrapLayout(title, badgeText, badgeColor, body, "Xem phiếu đặt mượn của tôi", $"{appUrl.TrimEnd('/')}/my-loans", note);
     }
+
+    /// <summary>
+    /// Kịch bản 8: Thư viện công bố sự kiện ra mắt &amp; đặt trước sách mới
+    /// </summary>
+    public static string BookLaunchEventPublished(
+        string readerName,
+        string eventTitle,
+        string bookSummary,
+        DateOnly? expectedReleaseDate,
+        string appUrl)
+    {
+        var title = $"Sự kiện đặt trước sách mới: {eventTitle}";
+        var badgeText = "Sự kiện sách mới";
+        var badgeColor = "#1F3A2E";
+        var releaseHtml = expectedReleaseDate.HasValue
+            ? $"<p style=\"margin: 0; font-size: 14px; color: #1F3A2E;\"><strong>Dự kiến có sách tại quầy:</strong> {expectedReleaseDate.Value:dd/MM/yyyy}</p>"
+            : "";
+
+        var body = $"""
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
+        </p>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Thư viện Domus Libri vừa công bố sự kiện ra mắt và mở đăng ký đặt trước cho các đầu sách mới:
+        </p>
+        <div style="background-color: #f9f6f0; border: 1px solid #e5dfd5; border-radius: 6px; padding: 16px; margin: 20px 0;">
+            <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Sự kiện:</strong> {WebUtility.HtmlEncode(eventTitle)}</p>
+            <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Đầu sách nổi bật:</strong> {WebUtility.HtmlEncode(bookSummary)}</p>
+            {releaseHtml}
+        </div>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Các suất đặt trước được ghi nhận theo thứ tự ưu tiên FIFO. Hãy truy cập mục <strong>Sự kiện sách mới</strong> để đăng ký sớm nhất!
+        </p>
+        """;
+
+        var note = "Mỗi độc giả được đăng ký tối đa 1 bản sao cho mỗi đầu sách và tối đa 3 cuốn đặt trước đang chờ cùng lúc.";
+        return WrapLayout(title, badgeText, badgeColor, body, "Xem sự kiện đặt trước", $"{appUrl.TrimEnd('/')}/events", note);
+    }
+
+    /// <summary>
+    /// Kịch bản 9: Xác nhận đăng ký đặt trước sách mới thành công (FIFO)
+    /// </summary>
+    public static string PreOrderCreated(
+        string readerName,
+        string bookTitle,
+        int queuePosition,
+        DateOnly? expectedReleaseDate,
+        string appUrl)
+    {
+        var title = "Đăng ký đặt trước sách mới thành công";
+        var badgeText = $"Hàng chờ FIFO #{queuePosition}";
+        var badgeColor = "#1F3A2E";
+        var releaseHtml = expectedReleaseDate.HasValue
+            ? $"<p style=\"margin: 0; font-size: 14px; color: #1F3A2E;\"><strong>Ngày dự kiến về kho:</strong> {expectedReleaseDate.Value:dd/MM/yyyy}</p>"
+            : "";
+
+        var body = $"""
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
+        </p>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Bạn đã đăng ký đặt trước thành công cho đầu sách mới dưới đây:
+        </p>
+        <div style="background-color: #f0f9f4; border: 1px solid #b8e2cb; border-radius: 6px; padding: 16px; margin: 20px 0;">
+            <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Tên sách:</strong> {WebUtility.HtmlEncode(bookTitle)}</p>
+            <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Thứ tự ưu tiên (FIFO):</strong> #{queuePosition}</p>
+            {releaseHtml}
+        </div>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Ngay khi sách về kho và được gán bản sao, hệ thống sẽ tự động chuyển sang phiếu giữ sách và gửi thông báo để bạn đến quầy nhận trong thời hạn quy định.
+        </p>
+        """;
+
+        var note = "Bạn có thể theo dõi thứ tự hàng chờ hoặc hủy đăng ký bất kỳ lúc nào tại mục Mượn & đặt mượn.";
+        return WrapLayout(title, badgeText, badgeColor, body, "Theo dõi đặt trước của tôi", $"{appUrl.TrimEnd('/')}/my-loans", note);
+    }
 }
 
