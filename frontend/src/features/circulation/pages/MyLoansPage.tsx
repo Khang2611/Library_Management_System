@@ -1,19 +1,22 @@
 import React, { useEffect, useState } from 'react'
-import { Tabs, Table, Card } from 'antd'
+import { Tabs, Table, Card, Button, Popconfirm, Tag } from 'antd'
+import type { ColumnsType } from 'antd/es/table'
 import { appMessage as message } from '@/shared/utils/appFeedback'
-import { ReadOutlined, CalendarOutlined, ClockCircleOutlined } from '@ant-design/icons'
+import { ReadOutlined, CalendarOutlined, ClockCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
 import { circulationApi } from '../api'
-import type { LoanSlipDto, LoanDetailDto, ReservationDto } from '../types'
+import type { LoanSlipDto, LoanDetailDto, ReservationDto, MyPreOrderDto } from '../types'
 import { RenewModal } from '../components/RenewModal'
 import { buildActiveLoanColumns, historyLoanColumns, buildReservationColumns } from '../components/myLoansColumns'
 import { PageHeader } from '@/shared/components/PageHeader'
+import { SpineTag } from '@/shared/components/SpineTag'
 import { LoadingState } from '@/shared/components/LoadingState'
 import { cardStyle } from '@/shared/styles/ui'
-import { getErrorMessage } from '@/shared/utils/format'
+import { formatDate, getErrorMessage } from '@/shared/utils/format'
 
 export const MyLoansPage: React.FC = () => {
   const [loans, setLoans] = useState<LoanSlipDto[]>([])
   const [reservations, setReservations] = useState<ReservationDto[]>([])
+  const [preOrders, setPreOrders] = useState<MyPreOrderDto[]>([])
   const [loading, setLoading] = useState(true)
 
   // Modal gia hạn
@@ -23,12 +26,14 @@ export const MyLoansPage: React.FC = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const [loanData, resData] = await Promise.all([
+      const [loanData, resData, preOrderData] = await Promise.all([
         circulationApi.getMyLoans(),
         circulationApi.getMyReservations(),
+        circulationApi.getMyPreOrders().catch(() => []),
       ])
       setLoans(loanData)
       setReservations(resData)
+      setPreOrders(preOrderData)
     } catch {
       message.error('Không thể tải thông tin lưu thông của bạn đọc')
     } finally {
@@ -54,16 +59,84 @@ export const MyLoansPage: React.FC = () => {
     })
   })
 
-  // Hủy đặt trước và reload để đồng bộ trạng thái Cancelled từ DB
+  // Hủy đặt mượn và reload để đồng bộ trạng thái Cancelled từ DB
   const handleCancelReservation = async (id: string) => {
     try {
       await circulationApi.cancelReservation(id)
-      message.success('Đã hủy phiếu đặt giữ chỗ thành công')
+      message.success('Đã hủy yêu cầu đặt mượn thành công')
       await fetchData()
     } catch (err: unknown) {
-      message.error(getErrorMessage(err, 'Lỗi khi hủy đặt chỗ'))
+      message.error(getErrorMessage(err, 'Lỗi khi hủy đặt mượn'))
     }
   }
+
+  const handleCancelPreOrder = async (id: number) => {
+    try {
+      await circulationApi.cancelPreOrder(id)
+      message.success('Đã hủy đăng ký đặt trước sách mới thành công')
+      await fetchData()
+    } catch (err: unknown) {
+      message.error(getErrorMessage(err, 'Lỗi khi hủy đặt trước'))
+    }
+  }
+
+  const preOrderColumns: ColumnsType<MyPreOrderDto> = [
+    {
+      title: 'Tài liệu đặt trước',
+      dataIndex: 'bookTitle',
+      key: 'bookTitle',
+      render: (title: string, r) => (
+        <div>
+          <strong>{title}</strong>
+          <div style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>{r.eventTitle}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Thứ tự FIFO',
+      dataIndex: 'queuePosition',
+      key: 'queuePosition',
+      width: 110,
+      render: (pos?: number | null) => (pos ? <Tag color="gold">#{pos}</Tag> : '—'),
+    },
+    {
+      title: 'Dự kiến có sách',
+      dataIndex: 'expectedReleaseDate',
+      key: 'expectedReleaseDate',
+      width: 140,
+      render: (d?: string | null) => (d ? formatDate(d) : '—'),
+    },
+    {
+      title: 'Trạng thái',
+      dataIndex: 'status',
+      key: 'status',
+      width: 150,
+      render: (status: string) => {
+        if (status === 'Waiting') return <SpineTag variant="accent">Đang chờ sách về</SpineTag>
+        if (status === 'Converted') return <SpineTag variant="primary">Đã chuyển đặt mượn</SpineTag>
+        if (status === 'Cancelled') return <Tag>Đã hủy</Tag>
+        return <Tag>{status}</Tag>
+      },
+    },
+    {
+      title: 'Thao tác',
+      key: 'action',
+      width: 120,
+      render: (_, r) =>
+        r.status === 'Waiting' ? (
+          <Popconfirm
+            title="Hủy đăng ký đặt trước sách này?"
+            onConfirm={() => handleCancelPreOrder(r.id)}
+            okText="Xác nhận"
+            cancelText="Đóng"
+          >
+            <Button size="small" danger icon={<CloseCircleOutlined />}>
+              Hủy
+            </Button>
+          </Popconfirm>
+        ) : null,
+    },
+  ]
 
   const handleOpenRenew = (dtl: LoanDetailDto) => {
     setSelectedDetail(dtl)
@@ -147,7 +220,7 @@ export const MyLoansPage: React.FC = () => {
               margin: 0,
             }}
           >
-            Danh Sách Đặt Giữ Chỗ Của Tôi ({reservations.length})
+            Danh Sách Đặt Mượn Của Tôi ({reservations.length})
           </h3>
         </div>
 
@@ -158,7 +231,34 @@ export const MyLoansPage: React.FC = () => {
           pagination={false}
           bordered
           scroll={{ x: 750 }}
-          locale={{ emptyText: 'Bạn không có yêu cầu đặt trước sách nào đang chờ.' }}
+          locale={{ emptyText: 'Bạn không có yêu cầu đặt mượn sách nào đang chờ.' }}
+        />
+      </Card>
+
+      {/* Khu vực Đặt trước sách mới (FIFO) của tôi */}
+      <Card className="catalog-card" style={{ ...cardStyle, marginTop: 'var(--sp-6)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-4)' }}>
+          <CalendarOutlined style={{ fontSize: 20, color: 'var(--accent)' }} />
+          <h3
+            style={{
+              fontFamily: "var(--font-serif)",
+              fontSize: 20,
+              color: 'var(--foreground)',
+              margin: 0,
+            }}
+          >
+            Danh Sách Đặt Trước Sách Mới ({preOrders.length})
+          </h3>
+        </div>
+
+        <Table
+          columns={preOrderColumns}
+          dataSource={preOrders}
+          rowKey="id"
+          pagination={false}
+          bordered
+          scroll={{ x: 750 }}
+          locale={{ emptyText: 'Bạn chưa đăng ký đặt trước sách mới nào.' }}
         />
       </Card>
 

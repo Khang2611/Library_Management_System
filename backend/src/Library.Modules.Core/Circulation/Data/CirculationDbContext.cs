@@ -7,6 +7,9 @@ public class CirculationDbContext(DbContextOptions<CirculationDbContext> options
     public const string Schema = "circulation";
 
     public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<BookLaunchEvent> BookLaunchEvents => Set<BookLaunchEvent>();
+    public DbSet<BookLaunchEventBook> BookLaunchEventBooks => Set<BookLaunchEventBook>();
+    public DbSet<PreOrder> PreOrders => Set<PreOrder>();
     public DbSet<LoanSlip> LoanSlips => Set<LoanSlip>();
     public DbSet<LoanSlipDetail> LoanSlipDetails => Set<LoanSlipDetail>();
     public DbSet<Renewal> Renewals => Set<Renewal>();

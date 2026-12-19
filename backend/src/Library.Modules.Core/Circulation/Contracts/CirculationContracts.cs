@@ -6,6 +6,10 @@ namespace Library.Modules.Core.Circulation.Contracts;
 
 public record HasActiveLoanForCopyQuery(int CopyId) : IRequest<bool>;
 public record ReleaseCopyCommand(int BookId, int CopyId, long? ExcludeReservationId = null) : IRequest<CopyStatus>;
+public record AssignCopyToNextWaiterCommand(int BookId, int CopyId) : IRequest<CopyStatus>;
+public record ProcessPreOrderRemindersCommand : IRequest<int>;
+public record GetWaitingPreOrderAccountIdsQuery(long EventId) : IRequest<List<int>>;
+public record GetActiveLoanCountQuery(int AccountId) : IRequest<int>;
 public record ProcessOverdueLoansCommand : IRequest<int>, ITransactionalCommand;
 public record ProcessDueSoonLoansCommand : IRequest<int>;
 public record ExpireReservationsCommand : IRequest<int>, ITransactionalCommand;

@@ -12,11 +12,13 @@ public sealed class ManageCopiesHandler : IRequestHandler<AddCopyRequest, ApiRes
 {
     private readonly CatalogDbContext _db;
     private readonly IValidator<AddCopyRequest> _validator;
+    private readonly ISender _sender;
 
-    public ManageCopiesHandler(CatalogDbContext db, IValidator<AddCopyRequest> validator)
+    public ManageCopiesHandler(CatalogDbContext db, IValidator<AddCopyRequest> validator, ISender sender)
     {
         _db = db;
         _validator = validator;
+        _sender = sender;
     }
 
     public async Task<ApiResponse<int>> Handle(AddCopyRequest request, CancellationToken ct)
@@ -28,8 +30,8 @@ public sealed class ManageCopiesHandler : IRequestHandler<AddCopyRequest, ApiRes
                 string.Join("; ", validation.Errors.Select(e => e.ErrorMessage)));
 
         // ── Verify book exists ────────────────────────────────────────────────
-        var bookExists = await _db.Books.AnyAsync(b => b.Id == request.BookId, ct);
-        if (!bookExists)
+        var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == request.BookId, ct);
+        if (book is null)
             return ApiResponse<int>.Fail($"Sách với Id = {request.BookId} không tồn tại.");
 
         // ── Check barcode uniqueness ──────────────────────────────────────────
@@ -59,6 +61,19 @@ public sealed class ManageCopiesHandler : IRequestHandler<AddCopyRequest, ApiRes
 
         _db.BookCopies.Add(copy);
         await _db.SaveChangesAsync(ct);
+
+        var assignedStatus = await _sender.Send(new AssignCopyToNextWaiterCommand(copy.BookId, copy.Id), ct);
+        if (assignedStatus != copy.Status)
+        {
+            copy.Status = assignedStatus;
+            copy.UpdatedAt = DateTime.UtcNow;
+            if (assignedStatus == CopyStatus.Reserved && book.Status == BookStatus.Inactive)
+            {
+                book.Status = BookStatus.Active;
+                book.UpdatedAt = DateTime.UtcNow;
+            }
+            await _db.SaveChangesAsync(ct);
+        }
 
         return ApiResponse<int>.Ok(copy.Id);
     }
@@ -131,8 +146,23 @@ public sealed class UpdateCopyStatusHandler : IRequestHandler<UpdateCopyStatusRe
         }
 
         // ── Update status ─────────────────────────────────────────────────────
-        copy.Status = request.NewStatus;
+        var targetStatus = request.NewStatus;
+        if (targetStatus == CopyStatus.Available && copy.Status != CopyStatus.Available)
+        {
+            targetStatus = await _sender.Send(new AssignCopyToNextWaiterCommand(copy.BookId, copy.Id), ct);
+        }
+
+        copy.Status = targetStatus;
         copy.UpdatedAt = DateTime.UtcNow;
+        if (targetStatus == CopyStatus.Reserved)
+        {
+            var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == copy.BookId, ct);
+            if (book is not null && book.Status == BookStatus.Inactive)
+            {
+                book.Status = BookStatus.Active;
+                book.UpdatedAt = DateTime.UtcNow;
+            }
+        }
         await _db.SaveChangesAsync(ct);
 
         return ApiResponse<bool>.Ok(true);

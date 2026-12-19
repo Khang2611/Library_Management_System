@@ -23,6 +23,101 @@ namespace Library.Modules.Core.Circulation.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Library.Modules.Core.Circulation.Data.BookLaunchEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime?>("EndAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateOnly?>("ExpectedReleaseDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTime?>("StartAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Draft");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BookLaunchEvents", "circulation", t =>
+                        {
+                            t.HasCheckConstraint("CK_BookLaunchEvents_Status", "\"Status\" IN ('Draft', 'Published', 'Closed', 'Cancelled')");
+
+                            t.HasCheckConstraint("CK_BookLaunchEvents_TimeRange", "\"StartAt\" IS NULL OR \"EndAt\" IS NULL OR \"EndAt\" > \"StartAt\"");
+                        });
+                });
+
+            modelBuilder.Entity("Library.Modules.Core.Circulation.Data.BookLaunchEventBook", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CurrentPreOrders")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<long>("EventId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MaxPreOrders")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId", "BookId")
+                        .IsUnique();
+
+                    b.ToTable("BookLaunchEventBooks", "circulation", t =>
+                        {
+                            t.HasCheckConstraint("CK_BookLaunchEventBooks_CurrentPreOrders", "\"CurrentPreOrders\" >= 0 AND \"CurrentPreOrders\" <= \"MaxPreOrders\"");
+
+                            t.HasCheckConstraint("CK_BookLaunchEventBooks_MaxPreOrders", "\"MaxPreOrders\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("Library.Modules.Core.Circulation.Data.Incident", b =>
                 {
                     b.Property<long>("Id")
@@ -191,6 +286,65 @@ namespace Library.Modules.Core.Circulation.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Library.Modules.Core.Circulation.Data.PreOrder", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("ConvertedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<long>("EventBookId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("EventId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ReservationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Waiting");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId", "BookId", "Status");
+
+                    b.HasIndex("EventBookId", "Status", "CreatedAt");
+
+                    b.ToTable("PreOrders", "circulation", t =>
+                        {
+                            t.HasCheckConstraint("CK_PreOrders_Status", "\"Status\" IN ('Waiting', 'Converted', 'Cancelled', 'Expired')");
+                        });
+                });
+
             modelBuilder.Entity("Library.Modules.Core.Circulation.Data.Renewal", b =>
                 {
                     b.Property<long>("Id")
@@ -299,6 +453,17 @@ namespace Library.Modules.Core.Circulation.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Library.Modules.Core.Circulation.Data.BookLaunchEventBook", b =>
+                {
+                    b.HasOne("Library.Modules.Core.Circulation.Data.BookLaunchEvent", "Event")
+                        .WithMany("Books")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+                });
+
             modelBuilder.Entity("Library.Modules.Core.Circulation.Data.Incident", b =>
                 {
                     b.HasOne("Library.Modules.Core.Circulation.Data.LoanSlipDetail", "LoanSlipDetail")
@@ -321,6 +486,17 @@ namespace Library.Modules.Core.Circulation.Data.Migrations
                     b.Navigation("LoanSlip");
                 });
 
+            modelBuilder.Entity("Library.Modules.Core.Circulation.Data.PreOrder", b =>
+                {
+                    b.HasOne("Library.Modules.Core.Circulation.Data.BookLaunchEventBook", "EventBook")
+                        .WithMany("PreOrders")
+                        .HasForeignKey("EventBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EventBook");
+                });
+
             modelBuilder.Entity("Library.Modules.Core.Circulation.Data.Renewal", b =>
                 {
                     b.HasOne("Library.Modules.Core.Circulation.Data.LoanSlipDetail", "LoanSlipDetail")
@@ -330,6 +506,16 @@ namespace Library.Modules.Core.Circulation.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("LoanSlipDetail");
+                });
+
+            modelBuilder.Entity("Library.Modules.Core.Circulation.Data.BookLaunchEvent", b =>
+                {
+                    b.Navigation("Books");
+                });
+
+            modelBuilder.Entity("Library.Modules.Core.Circulation.Data.BookLaunchEventBook", b =>
+                {
+                    b.Navigation("PreOrders");
                 });
 
             modelBuilder.Entity("Library.Modules.Core.Circulation.Data.LoanSlip", b =>

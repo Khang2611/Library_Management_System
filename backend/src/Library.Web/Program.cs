@@ -216,6 +216,7 @@ if (!builder.Environment.IsEnvironment("RateLimitTest"))
 {
     builder.Services.AddHostedService<Library.Web.BackgroundJobs.OverdueCheckWorker>();
     builder.Services.AddHostedService<Library.Web.BackgroundJobs.ReservationExpiryWorker>();
+    builder.Services.AddHostedService<Library.Web.BackgroundJobs.PreOrderReminderWorker>();
     builder.Services.AddHostedService<Library.Web.BackgroundJobs.PolicyActivationWorker>();
 }
 
@@ -460,6 +461,8 @@ Library.Modules.Core.Circulation.Features.GetLoanDetail.GetLoanDetailEndpoint.Ma
 Library.Modules.Core.Circulation.Features.GetAllRenewals.GetAllRenewalsEndpoint.Map(app);
 Library.Modules.Core.Circulation.Features.GetMyReservations.GetMyReservationsEndpoint.Map(app);
 Library.Modules.Core.Circulation.Features.GetCirculationEligibility.GetCirculationEligibilityEndpoint.Map(app);
+Library.Modules.Core.Circulation.Features.PreOrders.BookLaunchEventsEndpoint.Map(app);
+Library.Modules.Core.Circulation.Features.PreOrders.PreOrdersEndpoint.Map(app);
 
 // ── Billing ───────────────────────────────────────────────────────────────────
 IssueFineEndpoint.Map(app);
