@@ -1,3 +1,4 @@
+using Library.Modules.Core.Search.Contracts;
 using Library.Modules.Core.Search.Data;
 using Library.Modules.Core.Shared;
 using MediatR;

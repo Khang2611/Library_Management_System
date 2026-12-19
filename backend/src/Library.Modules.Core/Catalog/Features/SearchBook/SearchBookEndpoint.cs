@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Library.Modules.Core.Catalog.Data;
-using Library.Modules.Core.Search.Features.LogSearch;
+using Library.Modules.Core.Search.Contracts;
 using Library.Modules.Core.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
