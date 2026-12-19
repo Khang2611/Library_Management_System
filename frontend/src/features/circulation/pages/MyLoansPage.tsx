@@ -81,16 +81,16 @@ export const MyLoansPage: React.FC = () => {
   const handleCancelPreOrder = async (id: number) => {
     try {
       await circulationApi.cancelPreOrder(id)
-      message.success('Đã hủy đăng ký đặt trước sách mới thành công')
+      message.success('Đã hủy đăng ký đặt mượn sách mới thành công')
       await fetchData()
     } catch (err: unknown) {
-      message.error(getErrorMessage(err, 'Lỗi khi hủy đặt trước'))
+      message.error(getErrorMessage(err, 'Lỗi khi hủy đặt mượn'))
     }
   }
 
   const preOrderColumns: ColumnsType<MyPreOrderDto> = [
     {
-      title: 'Tài liệu đặt trước',
+      title: 'Tài liệu đặt mượn',
       dataIndex: 'bookTitle',
       key: 'bookTitle',
       render: (title: string, r) => (
@@ -121,7 +121,7 @@ export const MyLoansPage: React.FC = () => {
       width: 150,
       render: (status: string) => {
         if (status === 'Waiting') return <SpineTag variant="primary">Đang chờ sách về</SpineTag>
-        if (status === 'Converted') return <SpineTag variant="primary">Đã chuyển đặt mượn</SpineTag>
+        if (status === 'Converted') return <SpineTag variant="warning">Đã chuyển đặt mượn</SpineTag>
         if (status === 'Cancelled') return <Tag>Đã hủy</Tag>
         return <Tag>{status}</Tag>
       },
@@ -133,7 +133,7 @@ export const MyLoansPage: React.FC = () => {
       render: (_, r) =>
         r.status === 'Waiting' ? (
           <Popconfirm
-            title="Hủy đăng ký đặt trước sách này?"
+            title="Hủy đăng ký đặt mượn sách này?"
             onConfirm={() => handleCancelPreOrder(r.id)}
             okText="Xác nhận"
             cancelText="Đóng"
@@ -164,8 +164,8 @@ export const MyLoansPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title="Sách Mượn & Đặt Trước Của Tôi"
-        subtitle="Theo dõi thời hạn các tài liệu đang giữ, yêu cầu gia hạn và hủy giữ chỗ sách"
+        title="Sách Mượn & Đặt Mượn Của Tôi"
+        subtitle="Theo dõi thời hạn các tài liệu đang giữ, yêu cầu gia hạn và hủy đặt mượn sách"
         breadcrumbs={[
           { title: 'Trang chủ', href: '/' },
           { title: 'Sách mượn của tôi' },
@@ -221,7 +221,7 @@ export const MyLoansPage: React.FC = () => {
         />
       </Card>
 
-      {/* Khu vực Đặt trước của tôi */}
+      {/* Khu vực Đặt mượn của tôi */}
       <Card className="catalog-card" style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-4)' }}>
           <ClockCircleOutlined style={{ fontSize: 20, color: 'var(--accent)' }} />
@@ -248,7 +248,7 @@ export const MyLoansPage: React.FC = () => {
         />
       </Card>
 
-      {/* Khu vực Đặt trước sách mới (FIFO) của tôi */}
+      {/* Khu vực Đặt mượn sách mới (FIFO) của tôi */}
       <Card className="catalog-card" style={{ ...cardStyle, marginTop: 'var(--sp-6)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-4)' }}>
           <CalendarOutlined style={{ fontSize: 20, color: 'var(--accent)' }} />
@@ -260,7 +260,7 @@ export const MyLoansPage: React.FC = () => {
               margin: 0,
             }}
           >
-            Danh Sách Đặt Trước Sách Mới ({preOrders.length})
+            Danh Sách Đặt Mượn Sách Mới ({preOrders.length})
           </h3>
         </div>
 
@@ -271,7 +271,7 @@ export const MyLoansPage: React.FC = () => {
           pagination={false}
           bordered
           scroll={{ x: 750 }}
-          locale={{ emptyText: 'Bạn chưa đăng ký đặt trước sách mới nào.' }}
+          locale={{ emptyText: 'Bạn chưa đăng ký đặt mượn sách mới nào.' }}
         />
       </Card>
 

@@ -85,7 +85,7 @@ export const circulationApi = {
       id: String(res.data.data),
       reservationId: res.data.data,
       bookId: String(data.bookId),
-      bookTitle: 'Sách đã đặt trước',
+      bookTitle: 'Sách đã đặt mượn',
       readerId: '',
       readerName: '',
       reservedAt: new Date().toISOString(),

@@ -23,7 +23,7 @@ public class BookCopyConfiguration : IEntityTypeConfiguration<BookCopy>
             .HasDefaultValue(CopyStatus.Available);
 
         builder.Property(c => c.AcquiredDate)
-            .HasDefaultValueSql("CAST(GETDATE() AS DATE)");
+            .HasDefaultValueSql("CURRENT_DATE");
 
         builder.Property(c => c.CreatedAt)
             .HasDefaultValueSql("CURRENT_TIMESTAMP");
