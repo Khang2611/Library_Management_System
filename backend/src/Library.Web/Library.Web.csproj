@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="MediatR" Version="14.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.8" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.8" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -20,7 +21,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Library.Modules.Core\Library.Modules.Core.csproj" />
     <ProjectReference Include="..\Library.Modules.AI\Library.Modules.AI.csproj" />
-    <ProjectReference Include="..\Library.Modules.ZeroTrust\Library.Modules.ZeroTrust.csproj" />
   </ItemGroup>
 
 </Project>
