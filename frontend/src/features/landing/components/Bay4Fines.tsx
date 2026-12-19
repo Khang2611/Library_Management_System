@@ -1,13 +1,14 @@
 import React from 'react'
 import { ShelfBookCluster } from './BookSpineArtwork'
-import { LIBRARY_RULES } from '@/shared/constants/rules'
+import { usePublicPolicy } from '@/features/policy'
 import { DollarOutlined, ExclamationCircleOutlined, CheckCircleOutlined } from '@ant-design/icons'
 
 export const Bay4Fines: React.FC = () => {
+  const { rules } = usePublicPolicy()
   const fineCards = [
     {
       title: 'Phạt Trễ Hạn Trả Sách',
-      rate: `${LIBRARY_RULES.finePerDayVND.toLocaleString('vi-VN')} ₫ / ngày`,
+      rate: `${rules.finePerDayVND.toLocaleString('vi-VN')} ₫ / ngày`,
       badge: 'Quá hạn mượn',
       color: '#7A2E2B',
       icon: <DollarOutlined style={{ fontSize: 21, color: '#DECFAA' }} />,

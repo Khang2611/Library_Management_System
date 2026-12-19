@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import type { BookDto } from '@/features/catalog'
 import type { LoanDetailDto, LoanSlipDto, ReservationDto } from '@/features/circulation'
 import type { FineDto } from '@/features/billing'
-import { LIBRARY_RULES } from '@/shared/constants/rules'
+import { DEFAULT_LIBRARY_POLICY } from '@/features/policy/types'
 import { getVnTodayKey, toVnDateKey } from '@/shared/utils/format'
 
 /**
@@ -35,7 +35,10 @@ export interface LoanSummary {
   estimatedFine: number
 }
 
-export const summarizeLoans = (active: LoanDetailDto[]): LoanSummary => {
+export const summarizeLoans = (
+  active: LoanDetailDto[],
+  finePerDayVND: number = DEFAULT_LIBRARY_POLICY.fineDailyRate
+): LoanSummary => {
   let overdue = 0
   let dueSoon = 0
   let estimatedFine = 0
@@ -43,7 +46,7 @@ export const summarizeLoans = (active: LoanDetailDto[]): LoanSummary => {
     const left = daysUntil(d.dueDate)
     if (isOverdue(d)) {
       overdue += 1
-      estimatedFine += Math.abs(Math.min(left, -1)) * LIBRARY_RULES.finePerDayVND
+      estimatedFine += Math.abs(Math.min(left, -1)) * finePerDayVND
     } else if (left <= 3) {
       dueSoon += 1
     }

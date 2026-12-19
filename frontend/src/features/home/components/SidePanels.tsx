@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/features/identity'
 import { getNotificationTarget, notificationsApi } from '@/features/notifications'
 import type { NotificationItem } from '@/features/notifications'
-import { LIBRARY_RULES } from '@/shared/constants/rules'
+import { usePublicPolicy } from '@/features/policy'
 import { formatCurrency, formatDateTime } from '@/shared/utils/format'
 
 export const NotificationsPanel: React.FC<{ items: NotificationItem[] }> = ({ items }) => {
@@ -54,42 +54,46 @@ interface LibraryInfoPanelProps {
   availableTitles?: number
 }
 
-export const LibraryInfoPanel: React.FC<LibraryInfoPanelProps> = ({ totalBooks, availableTitles }) => (
-  <section className="home-panel" aria-labelledby="home-info-title">
-    <div className="home-section-head">
-      <h2 id="home-info-title" style={{ fontSize: 'var(--text-xl)' }}>
-        Thông tin thư viện
-      </h2>
-    </div>
-    <dl className="home-facts">
-      <dt>Giờ mở cửa</dt>
-      <dd>T2 – T7, 08:00 – 21:00</dd>
-      {totalBooks > 0 && (
-        <>
-          <dt>Đầu sách trong kho</dt>
-          <dd>{totalBooks}</dd>
-        </>
-      )}
-      {availableTitles !== undefined && (
-        <>
-          <dt>Có thể mượn ngay</dt>
-          <dd>{availableTitles}</dd>
-        </>
-      )}
-      <dt>Mượn tối đa</dt>
-      <dd>{LIBRARY_RULES.maxConcurrentLoans} cuốn</dd>
-      <dt>Đặt mượn tối đa</dt>
-      <dd>{LIBRARY_RULES.maxConcurrentReservations} cuốn</dd>
-      <dt>Thời hạn mượn</dt>
-      <dd>{LIBRARY_RULES.standardBorrowDays} ngày</dd>
-      <dt>Gia hạn</dt>
-      <dd>
-        {LIBRARY_RULES.maxRenewTimes} lần, mỗi lần +{LIBRARY_RULES.renewalExtensionDays} ngày
-      </dd>
-      <dt>Giữ sách đặt mượn</dt>
-      <dd>{LIBRARY_RULES.reservationHoldHours} giờ</dd>
-      <dt>Phạt trả muộn</dt>
-      <dd>{formatCurrency(LIBRARY_RULES.finePerDayVND)}/ngày</dd>
-    </dl>
-  </section>
-)
+export const LibraryInfoPanel: React.FC<LibraryInfoPanelProps> = ({ totalBooks, availableTitles }) => {
+  const { rules } = usePublicPolicy()
+
+  return (
+    <section className="home-panel" aria-labelledby="home-info-title">
+      <div className="home-section-head">
+        <h2 id="home-info-title" style={{ fontSize: 'var(--text-xl)' }}>
+          Thông tin thư viện
+        </h2>
+      </div>
+      <dl className="home-facts">
+        <dt>Giờ mở cửa</dt>
+        <dd>T2 – T7, 08:00 – 21:00</dd>
+        {totalBooks > 0 && (
+          <>
+            <dt>Đầu sách trong kho</dt>
+            <dd>{totalBooks}</dd>
+          </>
+        )}
+        {availableTitles !== undefined && (
+          <>
+            <dt>Có thể mượn ngay</dt>
+            <dd>{availableTitles}</dd>
+          </>
+        )}
+        <dt>Mượn tối đa</dt>
+        <dd>{rules.maxConcurrentLoans} cuốn</dd>
+        <dt>Đặt mượn tối đa</dt>
+        <dd>{rules.maxConcurrentReservations} cuốn</dd>
+        <dt>Thời hạn mượn</dt>
+        <dd>{rules.standardBorrowDays} ngày</dd>
+        <dt>Gia hạn</dt>
+        <dd>
+          {rules.maxRenewTimes} lần, mỗi lần +{rules.renewalExtensionDays} ngày
+        </dd>
+        <dt>Giữ sách đặt mượn</dt>
+        <dd>{rules.reservationHoldHours} giờ</dd>
+        <dt>Phạt trả muộn</dt>
+        <dd>{formatCurrency(rules.finePerDayVND)}/ngày</dd>
+      </dl>
+    </section>
+  )
+}

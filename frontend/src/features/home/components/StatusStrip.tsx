@@ -1,6 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LIBRARY_RULES } from '@/shared/constants/rules'
+import { usePublicPolicy } from '@/features/policy'
 import { formatCurrency } from '@/shared/utils/format'
 import type { LoanSummary } from '../utils/selectors'
 
@@ -35,6 +35,7 @@ const Tile: React.FC<TileProps> = ({ label, value, sub, to, tone }) => {
 
 export const StatusStrip: React.FC<StatusStripProps> = ({ loans, reservations, fines }) => {
   const navigate = useNavigate()
+  const { rules } = usePublicPolicy()
   const hasOverdue = loans.overdue > 0
 
   return (
@@ -43,7 +44,7 @@ export const StatusStrip: React.FC<StatusStripProps> = ({ loans, reservations, f
         <div className="home-banner" role="alert">
           <span>
             Bạn có <strong>{loans.overdue}</strong> cuốn đã quá hạn. Tiền phạt tạm tính khoảng{' '}
-            <strong>{formatCurrency(loans.estimatedFine)}</strong> ({formatCurrency(LIBRARY_RULES.finePerDayVND)}/ngày
+            <strong>{formatCurrency(loans.estimatedFine)}</strong> ({formatCurrency(rules.finePerDayVND)}/ngày
             mỗi cuốn). Hãy trả sách sớm để tránh phạt thêm.
           </span>
           <button type="button" className="home-link" onClick={() => navigate('/my-loans')}>
@@ -67,7 +68,7 @@ export const StatusStrip: React.FC<StatusStripProps> = ({ loans, reservations, f
       <div className="home-tiles">
         <Tile
           label="Đang mượn"
-          value={`${loans.active}/${LIBRARY_RULES.maxConcurrentLoans}`}
+          value={`${loans.active}/${rules.maxConcurrentLoans}`}
           sub="cuốn, tối đa cùng lúc"
           to="/my-loans"
         />

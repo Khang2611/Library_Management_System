@@ -1,6 +1,6 @@
 import React from "react";
 import { ShelfBookCluster } from "./BookSpineArtwork";
-import { LIBRARY_RULES } from "@/shared/constants/rules";
+import { usePublicPolicy } from "@/features/policy";
 import {
   CalendarOutlined,
   RedoOutlined,
@@ -9,28 +9,29 @@ import {
 } from "@ant-design/icons";
 
 export const Bay3BorrowRules: React.FC = () => {
+  const { rules } = usePublicPolicy();
   const ruleCards = [
     {
       icon: <CalendarOutlined style={{ fontSize: 22, color: "#B08D3C" }} />,
-      value: `${LIBRARY_RULES.standardBorrowDays} ngày`,
+      value: `${rules.standardBorrowDays} ngày`,
       label: "Hạn mượn tiêu chuẩn",
-      desc: "Áp dụng cho mọi đầu sách trong kho tài liệu lưu hành. Bạn đọc có 14 ngày trọn vẹn để nghiên cứu chuyên sâu.",
+      desc: `Áp dụng cho mọi đầu sách trong kho tài liệu lưu hành. Bạn đọc có ${rules.standardBorrowDays} ngày trọn vẹn để nghiên cứu chuyên sâu.`,
       badge: "Thời hạn mượn",
       color: "#1F3A2E",
     },
     {
       icon: <RedoOutlined style={{ fontSize: 22, color: "#DECFAA" }} />,
-      value: `${LIBRARY_RULES.maxRenewTimes} lần (+${LIBRARY_RULES.renewalExtensionDays} ngày)`,
+      value: `${rules.maxRenewTimes} lần (+${rules.renewalExtensionDays} ngày)`,
       label: "Gia hạn trực tuyến",
-      desc: `Mỗi tài liệu được gia hạn tối đa ${LIBRARY_RULES.maxRenewTimes} lần nếu chưa có độc giả khác đặt mượn. Mỗi lần cộng thêm ${LIBRARY_RULES.renewalExtensionDays} ngày.`,
+      desc: `Mỗi tài liệu được gia hạn tối đa ${rules.maxRenewTimes} lần nếu chưa có độc giả khác đặt mượn. Mỗi lần cộng thêm ${rules.renewalExtensionDays} ngày.`,
       badge: "Chủ động gia hạn",
       color: "#7A2E2B",
     },
     {
       icon: <ReadOutlined style={{ fontSize: 22, color: "#B08D3C" }} />,
-      value: `${LIBRARY_RULES.maxConcurrentLoans} cuốn`,
+      value: `${rules.maxConcurrentLoans} cuốn`,
       label: "Mượn cùng lúc tối đa",
-      desc: "Mỗi bạn đọc được mượn song song đến 5 cuốn để đối chiếu tài liệu và thực hiện đồ án, luận văn.",
+      desc: `Mỗi bạn đọc được mượn song song đến ${rules.maxConcurrentLoans} cuốn để đối chiếu tài liệu và thực hiện đồ án, luận văn.`,
       badge: "Hạn mức thẻ",
       color: "#3B2A1E",
     },
@@ -38,9 +39,9 @@ export const Bay3BorrowRules: React.FC = () => {
       icon: (
         <SafetyCertificateOutlined style={{ fontSize: 22, color: "#DECFAA" }} />
       ),
-      value: `${LIBRARY_RULES.reservationHoldHours} giờ`,
+      value: `${rules.reservationHoldHours} giờ`,
       label: "Thời gian giữ sách đặt mượn",
-      desc: "Tài liệu đặt mượn khi về quầy sẽ được lưu riêng trong 48 giờ để bạn đọc chủ động sắp xếp thời gian đến nhận.",
+      desc: `Tài liệu đặt mượn khi về quầy sẽ được lưu riêng trong ${rules.reservationHoldHours} giờ để bạn đọc chủ động sắp xếp thời gian đến nhận.`,
       badge: "Đặc quyền giữ chỗ",
       color: "#2A2118",
     },

@@ -4,14 +4,17 @@ import type { ColumnsType } from 'antd/es/table'
 import { SyncOutlined, CloseCircleOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import type { LoanDetailDto, ReservationDto } from '../types'
-import { LIBRARY_RULES } from '@/shared/constants/rules'
+import { DEFAULT_LIBRARY_POLICY } from '@/features/policy/types'
 import { SpineTag } from '@/shared/components/SpineTag'
 import { BookTitleCell } from '@/shared/components/BookTitleCell'
 import { formatDate, getVnTodayKey, toVnDateKey } from '@/shared/utils/format'
 import { outlineButtonStyle } from '@/shared/styles/ui'
 
 /** Cột bảng "Đang mượn". */
-export const buildActiveLoanColumns = (onRenew: (detail: LoanDetailDto) => void): ColumnsType<LoanDetailDto> => [
+export const buildActiveLoanColumns = (
+  onRenew: (detail: LoanDetailDto) => void,
+  maxRenewals: number = DEFAULT_LIBRARY_POLICY.maxRenewals,
+): ColumnsType<LoanDetailDto> => [
   {
     title: 'Mã bản sao',
     dataIndex: 'barcode',
@@ -62,7 +65,7 @@ export const buildActiveLoanColumns = (onRenew: (detail: LoanDetailDto) => void)
     dataIndex: 'renewalCount',
     key: 'renewalCount',
     width: 135,
-    render: (count: number) => `${count} / ${LIBRARY_RULES.maxRenewTimes} lần`,
+    render: (count: number) => `${count} / ${maxRenewals} lần`,
   },
   {
     title: 'Hành động',
@@ -73,7 +76,7 @@ export const buildActiveLoanColumns = (onRenew: (detail: LoanDetailDto) => void)
         size="small"
         icon={<SyncOutlined />}
         onClick={() => onRenew(record)}
-        disabled={record.renewalCount >= LIBRARY_RULES.maxRenewTimes}
+        disabled={record.renewalCount >= maxRenewals}
         style={outlineButtonStyle}
       >
         Gia hạn

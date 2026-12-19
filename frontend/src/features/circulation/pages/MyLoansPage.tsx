@@ -4,6 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { appMessage as message } from '@/shared/utils/appFeedback'
 import { ReadOutlined, CalendarOutlined, ClockCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
 import { circulationApi } from '../api'
+import { usePublicPolicy } from '@/features/policy'
 import type { LoanSlipDto, LoanDetailDto, ReservationDto, MyPreOrderDto } from '../types'
 import { RenewModal } from '../components/RenewModal'
 import { buildActiveLoanColumns, historyLoanColumns, buildReservationColumns } from '../components/myLoansColumns'
@@ -14,6 +15,7 @@ import { cardStyle } from '@/shared/styles/ui'
 import { formatDate, getErrorMessage } from '@/shared/utils/format'
 
 export const MyLoansPage: React.FC = () => {
+  const { rules } = usePublicPolicy()
   const [loans, setLoans] = useState<LoanSlipDto[]>([])
   const [reservations, setReservations] = useState<ReservationDto[]>([])
   const [preOrders, setPreOrders] = useState<MyPreOrderDto[]>([])
@@ -143,7 +145,7 @@ export const MyLoansPage: React.FC = () => {
     setRenewModalOpen(true)
   }
 
-  const activeColumns = buildActiveLoanColumns(handleOpenRenew)
+  const activeColumns = buildActiveLoanColumns(handleOpenRenew, rules.maxRenewTimes)
   const reservationColumns = buildReservationColumns(handleCancelReservation)
 
   if (loading) return <LoadingState tip="Đang tải dữ liệu mượn trả của bạn đọc..." />

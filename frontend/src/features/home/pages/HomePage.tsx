@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { useAuth } from '@/features/identity'
+import { usePublicPolicy } from '@/features/policy'
 import { RenewModal, CirculationRestrictionBanner } from '@/features/circulation'
 import type { LoanDetailDto } from '@/features/circulation'
 import '../home.css'
@@ -27,11 +28,12 @@ const SHELF_SIZE = 8
 
 export const HomePage: React.FC = () => {
   const { user } = useAuth()
+  const { rules } = usePublicPolicy()
   const data = useHomeData()
   const [renewTarget, setRenewTarget] = useState<LoanDetailDto | null>(null)
 
   const active = useMemo(() => getActiveDetails(data.slips), [data.slips])
-  const loanSummary = useMemo(() => summarizeLoans(active), [active])
+  const loanSummary = useMemo(() => summarizeLoans(active, rules.finePerDayVND), [active, rules.finePerDayVND])
   const fineSummary = useMemo(() => summarizeFines(data.fines), [data.fines])
   const resSummary = useMemo(() => summarizeReservations(data.reservations), [data.reservations])
 

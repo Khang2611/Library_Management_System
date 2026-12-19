@@ -3,7 +3,7 @@ import { Button } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import type { LoanDetailDto } from '@/features/circulation'
 import { SpineTag } from '@/shared/components/SpineTag'
-import { LIBRARY_RULES } from '@/shared/constants/rules'
+import { usePublicPolicy } from '@/features/policy'
 import { formatDate } from '@/shared/utils/format'
 import { daysUntil, isOverdue } from '../utils/selectors'
 
@@ -25,6 +25,7 @@ const DueTag: React.FC<{ detail: LoanDetailDto }> = ({ detail }) => {
 
 export const MyLoansPanel: React.FC<MyLoansPanelProps> = ({ active, onRenew }) => {
   const navigate = useNavigate()
+  const { rules } = usePublicPolicy()
   const rows = active.slice(0, MAX_ROWS)
 
   return (
@@ -56,11 +57,11 @@ export const MyLoansPanel: React.FC<MyLoansPanelProps> = ({ active, onRenew }) =
               <DueTag detail={d} />
               <Button
                 size="small"
-                disabled={d.renewalCount >= LIBRARY_RULES.maxRenewTimes}
+                disabled={d.renewalCount >= rules.maxRenewTimes}
                 onClick={() => onRenew(d)}
                 title={
-                  d.renewalCount >= LIBRARY_RULES.maxRenewTimes
-                    ? `Đã gia hạn tối đa ${LIBRARY_RULES.maxRenewTimes} lần`
+                  d.renewalCount >= rules.maxRenewTimes
+                    ? `Đã gia hạn tối đa ${rules.maxRenewTimes} lần`
                     : undefined
                 }
               >

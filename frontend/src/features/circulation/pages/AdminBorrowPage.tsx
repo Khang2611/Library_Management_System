@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Card, Form, Input, Button, DatePicker, Space, Tag } from 'antd'
 import { appMessage as message } from '@/shared/utils/appFeedback'
 import { BarcodeOutlined, UserOutlined } from '@ant-design/icons'
@@ -8,7 +8,7 @@ import { circulationApi } from '../api'
 import type { CirculationEligibilityResult } from '../types'
 import { CirculationRestrictionBanner } from '../components/CirculationRestrictionBanner'
 import { PageHeader } from '@/shared/components/PageHeader'
-import { LIBRARY_RULES } from '@/shared/constants/rules'
+import { usePublicPolicy } from '@/features/policy'
 import { cardStyle, mutedTextStyle, primaryButtonStyle, radiusStyle } from '@/shared/styles/ui'
 import { getErrorMessage } from '@/shared/utils/format'
 
@@ -20,6 +20,13 @@ export const AdminBorrowPage: React.FC = () => {
   const [currentBarcode, setCurrentBarcode] = useState('')
   const [readerEligibility, setReaderEligibility] = useState<CirculationEligibilityResult | null>(null)
   const [checkingEligibility, setCheckingEligibility] = useState(false)
+  const { rules } = usePublicPolicy()
+
+  useEffect(() => {
+    if (!form.isFieldTouched('dueDate')) {
+      form.setFieldValue('dueDate', dayjs().add(rules.standardBorrowDays, 'day'))
+    }
+  }, [rules.standardBorrowDays, form])
 
   // Khi Thủ thư nhập xong ID bạn đọc, kiểm tra tình trạng lưu thông
   const handleAccountIdBlur = async () => {
@@ -47,8 +54,8 @@ export const AdminBorrowPage: React.FC = () => {
       message.warning('Mã vạch này đã có trong danh sách mượn')
       return
     }
-    if (barcodes.length >= LIBRARY_RULES.maxConcurrentLoans) {
-      message.warning(`Đã đạt giới hạn tối đa ${LIBRARY_RULES.maxConcurrentLoans} cuốn sách/lần mượn`)
+    if (barcodes.length >= rules.maxConcurrentLoans) {
+      message.warning(`Đã đạt giới hạn tối đa ${rules.maxConcurrentLoans} cuốn sách/lần mượn`)
       return
     }
     setBarcodes([...barcodes, trimmed])
@@ -99,7 +106,7 @@ export const AdminBorrowPage: React.FC = () => {
           layout="vertical"
           onFinish={handleSubmit}
           initialValues={{
-            dueDate: dayjs().add(LIBRARY_RULES.standardBorrowDays, 'day'),
+            dueDate: dayjs().add(rules.standardBorrowDays, 'day'),
           }}
         >
           <Form.Item
@@ -137,7 +144,7 @@ export const AdminBorrowPage: React.FC = () => {
           {/* Nhập mã vạch bản sao */}
           <div style={{ marginBottom: 'var(--sp-5)' }}>
             <label style={{ display: 'block', marginBottom: 'var(--sp-1)', fontWeight: 500, color: 'var(--foreground)' }}>
-              Quét mã vạch bản sao sách (Tối đa {LIBRARY_RULES.maxConcurrentLoans} cuốn):
+              Quét mã vạch bản sao sách (Tối đa {rules.maxConcurrentLoans} cuốn):
             </label>
             <Space.Compact style={{ width: '100%' }}>
               <Input
