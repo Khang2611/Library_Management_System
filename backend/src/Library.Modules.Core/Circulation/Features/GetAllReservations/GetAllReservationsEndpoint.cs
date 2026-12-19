@@ -1,4 +1,5 @@
 using Library.Modules.Core.Circulation.Data;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared;
 using Library.Modules.Core.Shared.Events;
 using MediatR;
@@ -27,10 +28,11 @@ public static class GetAllReservationsEndpoint
             {
                 var reservation = await db.Reservations.FirstOrDefaultAsync(r => r.Id == id, ct);
                 if (reservation == null)
-                    return Results.Ok(ApiResponse<object?>.Fail($"Không tìm thấy yêu cầu đặt trước #{id}."));
+                    return Results.Ok(ApiResponse<object?>.Fail($"Không tìm thấy yêu cầu đặt mượn #{id}."));
 
+                var policy = await mediator.Send(new GetLibraryPolicyQuery(), ct);
                 reservation.Status = ReservationStatus.Ready;
-                reservation.ExpiresAt = DateTime.UtcNow.AddHours(48);
+                reservation.ExpiresAt = DateTime.UtcNow.AddHours(policy.ReservationHoldHours);
                 await db.SaveChangesAsync(ct);
 
                 await mediator.Publish(new ReservationReadyEvent(
@@ -48,21 +50,22 @@ public static class GetAllReservationsEndpoint
             {
                 var reservation = await db.Reservations.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, ct);
                 if (reservation == null)
-                    return Results.Ok(ApiResponse<object?>.Fail($"Không tìm thấy yêu cầu đặt trước #{id}."));
+                    return Results.Ok(ApiResponse<object?>.Fail($"Không tìm thấy yêu cầu đặt mượn #{id}."));
 
                 if (reservation.Status != ReservationStatus.Ready || reservation.BookCopyId == null)
-                    return Results.Ok(ApiResponse<object?>.Fail("Chỉ giao được đặt trước đang Ready và đã gán bản sao."));
+                    return Results.Ok(ApiResponse<object?>.Fail("Chỉ giao được lượt đặt mượn đang Ready và đã gán bản sao."));
 
                 if (reservation.ExpiresAt.HasValue && reservation.ExpiresAt < DateTime.UtcNow)
-                    return Results.Ok(ApiResponse<object?>.Fail("Đặt trước đã quá hạn nhận sách."));
+                    return Results.Ok(ApiResponse<object?>.Fail("Yêu cầu đặt mượn đã quá hạn nhận sách."));
 
-                const int LoanDays = 14; // chỉnh theo quy định thư viện
+                var policy = await mediator.Send(new GetLibraryPolicyQuery(), ct);
+                var loanDays = policy.StandardLoanDays;
                 var result = await mediator.Send(new BorrowBookRequest(
                     reservation.AccountId,
                     user.GetAccountId(),
-                    DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(LoanDays),
+                    VietnamTime.Today().AddDays(loanDays),
                     new List<int> { reservation.BookCopyId.Value },
-                    $"Nhận sách từ đặt trước #{reservation.Id}"), ct);
+                    $"Nhận sách từ đặt mượn #{reservation.Id}"), ct);
 
                 if (!result.Success)
                     return Results.Ok(ApiResponse<object?>.Fail(result.Error ?? "Không tạo được phiếu mượn."));

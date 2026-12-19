@@ -26,6 +26,12 @@ public sealed class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior
             return await next(ct);
         }
 
+        // Participate cleanly in any active outer transaction instead of starting a nested Npgsql transaction
+        if (_uow.Current != null)
+        {
+            return await next(ct);
+        }
+
         if (_conn.State != ConnectionState.Open)
         {
             await _conn.OpenAsync(ct);

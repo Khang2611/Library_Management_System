@@ -23,25 +23,32 @@ public sealed class ProcessOverdueLoansHandler : IRequestHandler<ProcessOverdueL
         var overdueDetails = await _db.LoanSlipDetails
             .Include(d => d.LoanSlip)
             .Where(d => d.Status == LoanDetailStatus.Borrowing &&
-                        (d.DueDate != null ? d.DueDate < today : d.LoanSlip.DueDate < today) &&
-                        d.LoanSlip.Status != LoanStatus.Overdue)
+                        (d.DueDate != null ? d.DueDate < today : d.LoanSlip.DueDate < today))
             .ToListAsync(ct);
+
+        var hasSlipStatusChanged = false;
+        foreach (var detail in overdueDetails)
+        {
+            if (detail.LoanSlip.Status != LoanStatus.Overdue)
+            {
+                detail.LoanSlip.Status = LoanStatus.Overdue;
+                detail.LoanSlip.UpdatedAt = DateTime.UtcNow;
+                hasSlipStatusChanged = true;
+            }
+        }
+
+        if (hasSlipStatusChanged)
+        {
+            await _db.SaveChangesAsync(ct);
+        }
 
         foreach (var detail in overdueDetails)
         {
-            detail.LoanSlip.Status = LoanStatus.Overdue;
-            detail.LoanSlip.UpdatedAt = DateTime.UtcNow;
-
             await _mediator.Publish(new LoanOverdueEvent(
                 detail.Id,
                 detail.LoanSlip.AccountId,
                 detail.BookCopyId,
                 detail.DueDate ?? detail.LoanSlip.DueDate), ct);
-        }
-
-        if (overdueDetails.Count > 0)
-        {
-            await _db.SaveChangesAsync(ct);
         }
 
         return overdueDetails.Count;

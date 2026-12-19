@@ -1,6 +1,7 @@
 using FluentValidation;
 using Library.Modules.Core.Billing.Contracts;
 using Library.Modules.Core.Circulation.Data;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,6 @@ public sealed class RequestRenewalHandler : IRequestHandler<RequestRenewalReques
     private readonly CirculationDbContext _db;
     private readonly ISender _sender;
     private readonly IValidator<RequestRenewalRequest> _validator;
-    private const int MaxRenewals = 3; // số lần gia hạn tối đa
 
     public RequestRenewalHandler(CirculationDbContext db, ISender sender, IValidator<RequestRenewalRequest> validator)
     {
@@ -27,8 +27,10 @@ public sealed class RequestRenewalHandler : IRequestHandler<RequestRenewalReques
         if (!validation.IsValid)
             return ApiResponse<long>.Fail(string.Join("; ", validation.Errors.Select(e => e.ErrorMessage)));
 
+        var policy = await _sender.Send(new GetLibraryPolicyQuery(), ct);
+
         // Kiểm tra hóa đơn phạt quá hạn thanh toán
-        var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: 2), ct);
+        var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: policy.FineGraceDays), ct);
         if (fineRestriction.IsRestricted)
             return ApiResponse<long>.Fail("Bạn đang có khoản phạt quá hạn thanh toán, không thể yêu cầu gia hạn sách. Vui lòng thanh toán nợ phạt trước.");
 
@@ -53,8 +55,8 @@ public sealed class RequestRenewalHandler : IRequestHandler<RequestRenewalReques
 
         // Kiểm tra số lần gia hạn tối đa dựa trên số lần đã được duyệt
         var approvedCount = detail.Renewals.Count(r => r.Status == RenewalStatus.Approved);
-        if (approvedCount >= MaxRenewals)
-            return ApiResponse<long>.Fail($"Đã đạt giới hạn {MaxRenewals} lần gia hạn.");
+        if (approvedCount >= policy.MaxRenewals)
+            return ApiResponse<long>.Fail($"Đã đạt giới hạn {policy.MaxRenewals} lần gia hạn.");
 
         // Tính ngày hết hạn hiện tại của bản sao sách
         var currentDueDate = detail.GetEffectiveDueDate();

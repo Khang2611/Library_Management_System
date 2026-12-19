@@ -1,6 +1,7 @@
 using Library.Modules.Core.Billing.Contracts;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Identity.Contracts;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -54,8 +55,10 @@ public sealed class GetCirculationEligibilityHandler
 
         var hasOverdueLoans = overdueLoans.Count > 0;
 
-        // 3. Kiểm tra hóa đơn phạt quá hạn thanh toán qua Billing Module (ân hạn 2 ngày)
-        var fineCheck = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: 2), ct);
+        var policy = await _sender.Send(new GetLibraryPolicyQuery(), ct);
+
+        // 3. Kiểm tra hóa đơn phạt quá hạn thanh toán qua Billing Module
+        var fineCheck = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: policy.FineGraceDays), ct);
 
         var isEligible = !hasOverdueLoans && !fineCheck.IsRestricted;
         string? reason = null;
