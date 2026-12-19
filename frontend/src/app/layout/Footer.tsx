@@ -117,7 +117,7 @@ export const Footer: React.FC = () => {
             <Space orientation="vertical" size={4}>
               {renderFooterLink('/books', 'Mục lục tra cứu tài liệu')}
               {renderFooterLink('/login', 'Cổng thông tin Bạn đọc')}
-              {renderFooterLink('/#rules', 'Nội quy mượn trả & Biểu phí phạt')}
+              {renderFooterLink('/policy', 'Nội quy mượn trả & Biểu phí phạt')}
             </Space>
           </Col>
         </Row>

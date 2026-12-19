@@ -16,6 +16,7 @@ import {
   ClockCircleOutlined,
   AppstoreOutlined,
   CalendarOutlined,
+  SettingOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/identity'
@@ -166,6 +167,12 @@ export const Sidebar: React.FC = () => {
           onClick: () => handleNav('/admin/fines/new'),
         },
       ],
+    },
+    {
+      key: '/admin/policy',
+      icon: <SettingOutlined />,
+      label: isAdmin ? 'Cấu hình quy định' : 'Quy định thư viện',
+      onClick: () => handleNav('/admin/policy'),
     },
   ]
 

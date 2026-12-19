@@ -11,6 +11,7 @@ import { catalogRoutes } from '@/features/catalog'
 import { circulationRoutes } from '@/features/circulation'
 import { billingRoutes } from '@/features/billing'
 import { notificationRoutes } from '@/features/notifications'
+import { policyRoutes } from '@/features/policy'
 
 export const router = createBrowserRouter([
   {
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       ...circulationRoutes,
       ...billingRoutes,
       ...notificationRoutes,
+      ...policyRoutes,
       {
         path: '/403',
         element: <ForbiddenPage />,
