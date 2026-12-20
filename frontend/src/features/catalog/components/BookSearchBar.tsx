@@ -1,7 +1,7 @@
 import React from 'react'
 import { Button, Input, Select, Space, Tooltip } from 'antd'
-import { SearchOutlined, EyeOutlined } from '@ant-design/icons'
-import { mutedText13Style, mutedTextStyle, radiusStyle } from '@/shared/styles/ui'
+import { SearchOutlined, EyeOutlined, AppstoreAddOutlined } from '@ant-design/icons'
+import { mutedText13Style, mutedTextStyle, primaryButtonStyle, radiusStyle } from '@/shared/styles/ui'
 
 interface BookSearchBarProps {
   keyword: string
@@ -10,6 +10,7 @@ interface BookSearchBarProps {
   totalCount: number
   selectedCount?: number
   onViewSelected?: () => void
+  onBulkAssignLocation?: () => void
   statusFilter?: string
   onStatusFilterChange?: (status: string) => void
 }
@@ -22,6 +23,7 @@ export const BookSearchBar: React.FC<BookSearchBarProps> = ({
   totalCount,
   selectedCount = 0,
   onViewSelected,
+  onBulkAssignLocation,
   statusFilter,
   onStatusFilterChange,
 }) => (
@@ -79,6 +81,27 @@ export const BookSearchBar: React.FC<BookSearchBarProps> = ({
               style={radiusStyle}
             >
               Xem chi tiết
+            </Button>
+          </span>
+        </Tooltip>
+      )}
+      {onBulkAssignLocation && (
+        <Tooltip
+          title={
+            selectedCount === 0
+              ? 'Tích chọn ít nhất 1 đầu sách trong bảng để xếp lên kệ hàng loạt'
+              : `Xếp các bản sao của ${selectedCount} đầu sách đã chọn lên kệ`
+          }
+        >
+          <span>
+            <Button
+              type={selectedCount > 0 ? 'primary' : 'default'}
+              icon={<AppstoreAddOutlined />}
+              disabled={selectedCount === 0}
+              onClick={onBulkAssignLocation}
+              style={selectedCount > 0 ? primaryButtonStyle : radiusStyle}
+            >
+              Xếp kệ hàng loạt{selectedCount > 0 ? ` (${selectedCount})` : ''}
             </Button>
           </span>
         </Tooltip>

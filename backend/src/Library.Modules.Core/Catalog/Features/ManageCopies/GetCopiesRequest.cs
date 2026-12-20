@@ -28,3 +28,16 @@ public record UpdateCopyLocationRequest(
     int CopyId,
     int? LocationId
 ) : IRequest<ApiResponse<bool>>;
+
+/// <summary>Bulk assigns copies of multiple books to a shelf location (or clears location when null).</summary>
+public record BulkAssignLocationRequest(
+    List<int> BookIds,
+    int? LocationId,
+    bool OnlyUnassigned = true
+) : IRequest<ApiResponse<BulkAssignLocationResult>>;
+
+public record BulkAssignLocationResult(
+    int BookCount,
+    int UpdatedCopiesCount,
+    int SkippedCopiesCount
+);

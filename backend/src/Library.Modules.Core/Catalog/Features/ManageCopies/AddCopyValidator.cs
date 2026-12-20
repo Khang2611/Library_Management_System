@@ -36,3 +36,18 @@ public sealed class UpdateCopyLocationValidator : AbstractValidator<UpdateCopyLo
             .When(x => x.LocationId.HasValue);
     }
 }
+
+public sealed class BulkAssignLocationValidator : AbstractValidator<BulkAssignLocationRequest>
+{
+    public BulkAssignLocationValidator()
+    {
+        RuleFor(x => x.BookIds)
+            .NotEmpty().WithMessage("Vui lòng chọn ít nhất một đầu sách.")
+            .Must(ids => ids != null && ids.All(id => id > 0))
+            .WithMessage("Danh sách BookId không hợp lệ.");
+
+        RuleFor(x => x.LocationId)
+            .GreaterThan(0).WithMessage("LocationId không hợp lệ.")
+            .When(x => x.LocationId.HasValue);
+    }
+}

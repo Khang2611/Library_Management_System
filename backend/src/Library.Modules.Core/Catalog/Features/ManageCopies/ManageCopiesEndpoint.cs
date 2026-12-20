@@ -76,6 +76,14 @@ public static class ManageCopiesEndpoint
            .WithSummary("Assign or move a book copy to a shelf location (Staff only)")
            .RequireAuthorization("StaffOnly");
 
+        // ── PATCH — Bulk assign copies of selected books to a shelf location (Staff only) ──
+        app.MapPatch("/api/catalog/books/bulk-location",
+            async (BulkAssignLocationRequest req, IMediator mediator, CancellationToken ct) =>
+                Results.Ok(await mediator.Send(req, ct)))
+           .WithTags("Catalog")
+           .WithSummary("Bulk assign copies of multiple books to a shelf location (Staff only)")
+           .RequireAuthorization("StaffOnly");
+
         return app;
     }
 }

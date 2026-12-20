@@ -207,6 +207,85 @@ public sealed class UpdateCopyLocationHandler : IRequestHandler<UpdateCopyLocati
     }
 }
 
+/// <summary>Handles bulk assigning copies of multiple books to a shelf location.</summary>
+public sealed class BulkAssignLocationHandler : IRequestHandler<BulkAssignLocationRequest, ApiResponse<BulkAssignLocationResult>>
+{
+    private readonly CatalogDbContext _db;
+    private readonly IValidator<BulkAssignLocationRequest> _validator;
+
+    public BulkAssignLocationHandler(CatalogDbContext db, IValidator<BulkAssignLocationRequest> validator)
+    {
+        _db = db;
+        _validator = validator;
+    }
+
+    public async Task<ApiResponse<BulkAssignLocationResult>> Handle(BulkAssignLocationRequest request, CancellationToken ct)
+    {
+        var validation = await _validator.ValidateAsync(request, ct);
+        if (!validation.IsValid)
+            return ApiResponse<BulkAssignLocationResult>.Fail(
+                string.Join("; ", validation.Errors.Select(e => e.ErrorMessage)));
+
+        var bookIds = request.BookIds.Distinct().ToList();
+
+        var allCopies = await _db.BookCopies
+            .Where(c => bookIds.Contains(c.BookId))
+            .ToListAsync(ct);
+
+        if (allCopies.Count == 0)
+            return ApiResponse<BulkAssignLocationResult>.Fail("Các đầu sách đã chọn chưa có bản sao vật lý nào.");
+
+        var eligibleCopies = allCopies
+            .Where(c => c.Status != CopyStatus.Lost && c.Status != CopyStatus.Inactive)
+            .Where(c => !request.OnlyUnassigned || c.LocationId == null)
+            .ToList();
+
+        if (request.LocationId.HasValue)
+        {
+            var locationId = request.LocationId.Value;
+            var location = await _db.Locations
+                .AsNoTracking()
+                .FirstOrDefaultAsync(l => l.Id == locationId, ct);
+
+            if (location is null || !location.IsActive)
+                return ApiResponse<BulkAssignLocationResult>.Fail($"Vị trí với Id = {locationId} không tồn tại hoặc đã bị vô hiệu hóa.");
+
+            var copiesMovingIntoLocation = eligibleCopies.Count(c => c.LocationId != locationId);
+            if (location.MaxCapacity.HasValue && copiesMovingIntoLocation > 0)
+            {
+                var currentCount = await _db.BookCopies.CountAsync(c => c.LocationId == locationId, ct);
+                var remaining = Math.Max(0, location.MaxCapacity.Value - currentCount);
+                if (copiesMovingIntoLocation > remaining)
+                {
+                    return ApiResponse<BulkAssignLocationResult>.Fail(
+                        $"Kệ '{location.Aisle} - {location.Shelf} - Tầng {location.RowLevel}' chỉ còn {remaining} chỗ trống, không đủ để xếp thêm {copiesMovingIntoLocation} bản sao.");
+                }
+            }
+        }
+
+        var now = DateTime.UtcNow;
+        var updatedCount = 0;
+        foreach (var copy in eligibleCopies)
+        {
+            if (copy.LocationId != request.LocationId)
+            {
+                copy.LocationId = request.LocationId;
+                copy.UpdatedAt = now;
+                updatedCount++;
+            }
+        }
+
+        if (updatedCount > 0)
+            await _db.SaveChangesAsync(ct);
+
+        var skippedCount = allCopies.Count - updatedCount;
+        return ApiResponse<BulkAssignLocationResult>.Ok(new BulkAssignLocationResult(
+            bookIds.Count,
+            updatedCount,
+            skippedCount));
+    }
+}
+
 internal static class CopyLocationValidationHelper
 {
     public static async Task<string?> ValidateAsync(

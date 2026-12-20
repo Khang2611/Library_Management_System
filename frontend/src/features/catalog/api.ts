@@ -316,6 +316,18 @@ export const catalogApi = {
     })
   },
 
+  // Xếp sách lên kệ hàng loạt theo danh sách đầu sách (Staff)
+  bulkAssignBooksLocation: async (data: {
+    bookIds: number[]
+    locationId: number | null
+    onlyUnassigned?: boolean
+  }): Promise<{ bookCount: number; updatedCopiesCount: number; skippedCopiesCount: number }> => {
+    const res = await apiClient.patch<
+      ApiResponse<{ bookCount: number; updatedCopiesCount: number; skippedCopiesCount: number }>
+    >('/api/catalog/books/bulk-location', data)
+    return res.data.data
+  },
+
   // Tra cứu bản sao qua mã vạch (Barcode lookup)
   lookupCopyByBarcode: async (barcode: string): Promise<CopyLookupDto> => {
     const res = await apiClient.get<ApiResponse<CopyLookupDto>>(

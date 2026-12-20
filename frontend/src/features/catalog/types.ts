@@ -172,3 +172,15 @@ export interface CopyLookupDto {
   acquiredDate?: string
   bookTitle?: string | null
 }
+
+export interface BulkAssignLocationRequest {
+  bookIds: number[]
+  locationId: number | null
+  onlyUnassigned?: boolean
+}
+
+export interface BulkAssignLocationResult {
+  bookCount: number
+  updatedCopiesCount: number
+  skippedCopiesCount: number
+}

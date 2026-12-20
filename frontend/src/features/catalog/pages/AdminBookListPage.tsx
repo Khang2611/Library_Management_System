@@ -8,6 +8,7 @@ import type { BookDto, BookStatus } from '../types'
 import { AddCopiesModal } from '../components/AddCopiesModal'
 import { BookCopiesDrawer } from '../components/BookCopiesDrawer'
 import { BookSearchBar } from '../components/BookSearchBar'
+import { BulkAssignLocationModal } from '../components/BulkAssignLocationModal'
 import { buildAdminBookColumns } from '../components/adminBookColumns'
 import { useAddCopies } from '../hooks/useAddCopies'
 import { PageHeader } from '@/shared/components/PageHeader'
@@ -28,6 +29,12 @@ export const AdminBookListPage: React.FC = () => {
   const [drawerBook, setDrawerBook] = useState<BookDto | null>(null)
   const [drawerRefreshKey, setDrawerRefreshKey] = useState(0)
   const [togglingBookId, setTogglingBookId] = useState<string | null>(null)
+  const [bulkLocationOpen, setBulkLocationOpen] = useState(false)
+
+  const selectedBooks = useMemo(() => {
+    const keySet = new Set(selectedRowKeys.map(String))
+    return allBooks.filter((b) => keySet.has(String(b.id)))
+  }, [allBooks, selectedRowKeys])
 
   const fetchBooks = useStableCallback(async () => {
     try {
@@ -142,6 +149,7 @@ export const AdminBookListPage: React.FC = () => {
             navigate(`/books/${selectedRowKeys[0]}`)
           }
         }}
+        onBulkAssignLocation={() => setBulkLocationOpen(true)}
       />
 
       <Table
@@ -180,6 +188,18 @@ export const AdminBookListPage: React.FC = () => {
 
       {/* Modal Thêm bản sao */}
       <AddCopiesModal addCopies={addCopies} />
+
+      {/* Modal Xếp sách lên kệ hàng loạt */}
+      <BulkAssignLocationModal
+        open={bulkLocationOpen}
+        selectedBooks={selectedBooks}
+        onClose={() => setBulkLocationOpen(false)}
+        onSuccess={() => {
+          setSelectedRowKeys([])
+          fetchBooks()
+          setDrawerRefreshKey((k) => k + 1)
+        }}
+      />
     </div>
   )
 }
