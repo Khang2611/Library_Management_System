@@ -2,9 +2,9 @@
 FROM node:20-alpine AS build
 WORKDIR /app
 
-# Copy package definitions
-COPY package.json package-lock.json ./
-RUN npm ci
+# Copy package definitions (khong dung package-lock.json tu Windows de tranh thieu native binding tren Alpine)
+COPY package.json ./
+RUN npm install --no-audit --no-fund
 
 # Copy application source code
 COPY . .
