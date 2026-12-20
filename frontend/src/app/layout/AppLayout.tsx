@@ -5,6 +5,7 @@ import { Header } from './Header'
 import { Sidebar } from './Sidebar'
 import { Footer } from './Footer'
 import { useAuth } from '@/features/identity'
+import { ChatWidget } from '@/features/ai'
 import { ScrollToTop } from '@/shared/components/ScrollToTop'
 
 const { Content } = Layout
@@ -39,6 +40,7 @@ export const AppLayout: React.FC = () => {
           <Outlet />
         </main>
         {!isAdminPath && <Footer />}
+        <ChatWidget />
       </div>
     )
   }
@@ -77,6 +79,7 @@ export const AppLayout: React.FC = () => {
           {!isAdminPath && <Footer />}
         </Layout>
       </Layout>
+      <ChatWidget />
     </Layout>
   )
 }

@@ -54,6 +54,8 @@ services:
       - Smtp__FromName=${SMTP_FROM_NAME}
       - Smtp__EnableSsl=${SMTP_ENABLE_SSL:-true}
       - FrontendUrl=${FRONTEND_URL:-https://libri.id.vn}
+      - Gemini__ApiKey=${GEMINI_API_KEY:-}
+      - Gemini__Model=${GEMINI_MODEL:-gemini-2.5-flash}
     ports:
       - "127.0.0.1:${API_PORT:-8081}:8080"
     depends_on:

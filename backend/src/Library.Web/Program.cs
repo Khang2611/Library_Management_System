@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.Extensions.Caching.Memory;
+using Library.Modules.AI;
 using Library.Modules.Core.Billing.Data;
 using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Catalog.Data;
@@ -59,15 +60,18 @@ builder.Services.AddModuleDbContext<PolicyDbContext>();
 builder.Services.AddSingleton<IClock, VietnamTimeClock>();
 builder.Services.AddSingleton<PolicyCacheService>();
 
-// ── MediatR — scan toàn bộ assembly của Library.Modules.Core ──────────────────
+// ── MediatR — scan toàn bộ assembly của Library.Modules.Core & AI ────────────
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(UnitOfWork).Assembly);
+    cfg.RegisterServicesFromAssembly(typeof(Library.Modules.AI.AiModuleExtensions).Assembly);
     cfg.AddOpenBehavior(typeof(TransactionBehavior<,>));
 });
 
-// ── FluentValidation — auto-register tất cả validators từ Core assembly ───────
+// ── FluentValidation — auto-register tất cả validators từ Core & AI assembly ──
 builder.Services.AddValidatorsFromAssembly(typeof(UnitOfWork).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(Library.Modules.AI.AiModuleExtensions).Assembly);
+builder.Services.AddLibraryAiModule();
 
 // ── Identity Services ─────────────────────────────────────────────────────────
 builder.Services.AddSingleton<JwtTokenService>();
@@ -229,6 +233,25 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("ai-chat", context =>
+    {
+        var userKey = context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                   ?? context.User?.FindFirst("sub")?.Value;
+        var partitionKey = !string.IsNullOrWhiteSpace(userKey)
+            ? $"user:{userKey}"
+            : $"ip:{context.Connection.RemoteIpAddress?.ToString() ?? "unknown"}";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            $"AiChat:{partitionKey}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 15,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            });
+    });
 
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
     {
@@ -487,6 +510,9 @@ Library.Modules.Core.Policy.Features.UpdatePolicyVersion.UpdatePolicyVersionEndp
 Library.Modules.Core.Policy.Features.DeletePolicyDraft.DeletePolicyDraftEndpoint.Map(app);
 Library.Modules.Core.Policy.Features.PublishPolicyVersion.PublishPolicyVersionEndpoint.Map(app);
 Library.Modules.Core.Policy.Features.CancelPolicyVersion.CancelPolicyVersionEndpoint.Map(app);
+
+// ── AI Assistant ──────────────────────────────────────────────────────────────
+Library.Modules.AI.Features.Chat.ChatEndpoint.Map(app);
 
 app.MapHealthChecks("/health").AllowAnonymous();
 
