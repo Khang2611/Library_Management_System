@@ -14,8 +14,9 @@ RUN dotnet restore LibrarySystem.slnx
 
 # Copy toan bo source
 COPY src/ src/
+COPY tests/ tests/
 
-# Publish (khong dung --no-restore de dam bao package day du)
+# Publish
 RUN dotnet publish src/Library.Web/Library.Web.csproj -c Release -o /app/publish
 
 # Stage 2: Runtime (Debian-based -> dung groupadd/useradd)
