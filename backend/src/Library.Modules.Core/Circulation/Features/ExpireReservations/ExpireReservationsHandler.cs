@@ -38,7 +38,7 @@ public sealed class ExpireReservationsHandler : IRequestHandler<ExpireReservatio
                 await _sender.Send(new SetCopyStatusCommand(res.BookCopyId.Value, null, nextStatus), ct);
             }
 
-            await _mediator.Publish(new ReservationExpiredEvent(res.Id, res.AccountId), ct);
+            await _mediator.Publish(new ReservationExpiredEvent(res.Id, res.AccountId, res.BookId), ct);
         }
 
         if (expired.Count > 0)
