@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Library.Modules.Core\Library.Modules.Core.csproj" />
+    <ProjectReference Include="..\..\src\Library.Modules.AI\Library.Modules.AI.csproj" />
   </ItemGroup>
 
   <ItemGroup>
