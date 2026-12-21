@@ -438,5 +438,34 @@ public static class EmailTemplates
         var note = "Bạn có thể theo dõi thứ tự hàng chờ hoặc hủy đăng ký bất kỳ lúc nào tại mục Mượn & đặt mượn.";
         return WrapLayout(title, badgeText, badgeColor, body, "Theo dõi đặt trước của tôi", $"{appUrl.TrimEnd('/')}/my-loans", note);
     }
+
+    /// <summary>
+    /// Kịch bản 10: Yêu cầu đặt mượn đã hết hạn do quá hạn chưa đến nhận sách tại quầy
+    /// </summary>
+    public static string ReservationExpired(string readerName, string bookTitle, string appUrl)
+    {
+        var title = "Yêu cầu đặt mượn đã hết hạn";
+        var badgeText = "Đã hết hạn";
+        var badgeColor = "#991b1b";
+
+        var body = $"""
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
+        </p>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Yêu cầu đặt mượn của bạn đối với cuốn sách <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong> đã hết hạn do quá thời gian giữ sách tại quầy mà bạn chưa đến nhận.
+        </p>
+        <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 16px; margin: 20px 0;">
+            <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Tên sách:</strong> {WebUtility.HtmlEncode(bookTitle)}</p>
+            <p style="margin: 0; font-size: 14px; color: #991b1b;"><strong>Trạng thái:</strong> Đã hết hạn giữ sách</p>
+        </div>
+        <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+            Bản sao sách đã được thu hồi để phục vụ bạn đọc khác. Nếu vẫn còn nhu cầu mượn sách, bạn có thể thực hiện đặt mượn lại trên hệ thống.
+        </p>
+        """;
+
+        var note = "Vui lòng kiểm tra trạng thái các yêu cầu đặt mượn khác của bạn trong mục Mượn & đặt mượn.";
+        return WrapLayout(title, badgeText, badgeColor, body, "Đặt mượn lại sách", $"{appUrl.TrimEnd('/')}/my-loans", note);
+    }
 }
 
